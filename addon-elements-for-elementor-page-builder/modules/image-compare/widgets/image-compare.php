@@ -530,7 +530,7 @@ class ImageCompare extends EAE_Widget_Base {
 		<div {{{ view.getRenderAttributeString( 'wrapper') }}} >
 		{{{beforeImageHtml}}}
 		<# if(settings.text_before) {#>
-			<span class="eae-text-before">{{{settings.text_before}}}</span>
+			<span class="eae-text-before">{{{ elementor.helpers.sanitize( settings.text_before ) }}}</span>
 		<# } #>
 		<div class="eae-img-comp-slider">
 		<# if ( iconHTML.rendered && ( ! settings.slider_icon || migrated ) ) { #>
@@ -543,7 +543,7 @@ class ImageCompare extends EAE_Widget_Base {
 		<div class="eae-img-comp-img eae-img-comp-overlay">
 			{{{afterImageHtml}}}
 			<# if(settings.text_after) { #>
-			<span class="eae-text-after">{{{settings.text_after}}}</span>
+			<span class="eae-text-after">{{{ elementor.helpers.sanitize( settings.text_after ) }}}</span>
 			<# } #>
 		</div>
 

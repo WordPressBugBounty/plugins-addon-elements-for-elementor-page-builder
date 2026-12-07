@@ -33,7 +33,7 @@ class Skin_3 extends Skin_Base {
 		}
 
 		?>
-		<div class="eae-content-switcher-wrapper eae-cs-layout-<?php echo $settings['_skin']; ?>" data-style="<?php echo $settings['_skin']; ?>">
+		<div class="eae-content-switcher-wrapper eae-cs-layout-<?php echo esc_attr( $settings['_skin'] ); ?>" data-style="<?php echo esc_attr( $settings['_skin'] ); ?>">
 			<div class="eae-cs-switch-container">
 				<div class="eae-cs-switch-wrapper">
 					<div class="eae-content-switch-label primary-label eae-cs-icon-align-<?php echo esc_attr($settings['content_list'][0]['icon_align']); ?> <?php

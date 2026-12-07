@@ -1094,11 +1094,11 @@ class ModalPopup extends EAE_Widget_Base {
 					if ( $settings['modal_title'] !== '' ) {
 						?>
 						<div class="eae-modal-title mfp-title">
-							<?php echo do_shortcode( $settings['modal_title'] ); ?>
+							<?php echo do_shortcode( Helper::eae_wp_kses( $settings['modal_title'] ) ); ?>
 						</div>
 					<?php } ?>
 					<div class="eae-modal-content">
-						<?php echo do_shortcode( $settings['modal_content'] ); ?>
+						<?php echo Helper::eae_kses_content( $settings['modal_content'] ); ?>
 					</div>
 					<?php
 				} elseif ( $settings['content_type'] === 'savedsection' ) {
@@ -1165,17 +1165,7 @@ class ModalPopup extends EAE_Widget_Base {
 		}
 	}
 
-	public function check_template($template_id){
-		$post = get_posts(
-			[
-				'post_type' => get_post_type($template_id),
-				'post__in' => [$template_id] 
-			]
-		);
-
-		if(!$post){
-			return '';
-		}
-		return $template_id;
+	public function check_template( $template_id ) {
+		return Helper::check_template( $template_id );
 	}
 }

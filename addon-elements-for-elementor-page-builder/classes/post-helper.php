@@ -186,7 +186,10 @@ class Post_Helper {
 
 		$query_vars = [];
 
-		$query_vars['post_type'] = $settings['source'];
+		// Only the public post types offered in the Source control; anything else falls back to posts.
+		$source = isset( $settings['source'] ) && is_string( $settings['source'] ) && array_key_exists( $settings['source'], $this->get_post_types() ) ? $settings['source'] : 'post';
+
+		$query_vars['post_type'] = $source;
 		$query_vars['orderby']   = $settings['order_by'];
 		$query_vars['order']     = $settings['order'];
 
@@ -198,7 +201,7 @@ class Post_Helper {
 		}
 
 		// Taxonomy Query
-		$taxonomies = get_object_taxonomies( $settings['source'], 'objects' );
+		$taxonomies = get_object_taxonomies( $source, 'objects' );
 		foreach ( $taxonomies as $object ) {
 
 				$setting_key = $object->name . '_terms';

@@ -10,7 +10,7 @@ class WPML_EAE_Timeline extends WPML_Elementor_Module_With_Items {
 	}
 
 	public function get_fields() {
-		return [ 'item_date', 'item_title_text', 'item_content' ];
+		return [ 'item_date', 'item_title_text', 'item_content', 'custom_button_text', 'item_link' => [ 'url' ] ];
 	}
 
 	protected function get_title( $field ) {
@@ -25,6 +25,12 @@ class WPML_EAE_Timeline extends WPML_Elementor_Module_With_Items {
 
 			case 'item_content':
 				return esc_html__( 'Timeline: Content', 'wts-eae' );
+
+			case 'custom_button_text':
+				return esc_html__( 'Timeline: Button Text', 'wts-eae' );
+
+			case 'url':
+				return esc_html__( 'Timeline: Link', 'wts-eae' );
 
 			default:
 				return '';
@@ -42,6 +48,12 @@ class WPML_EAE_Timeline extends WPML_Elementor_Module_With_Items {
 
 			case 'item_content':
 				return 'VISUAL';
+
+			case 'custom_button_text':
+				return 'LINE';
+
+			case 'url':
+				return 'LINK';
 
 			default:
 				return '';

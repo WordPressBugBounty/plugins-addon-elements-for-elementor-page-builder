@@ -401,17 +401,21 @@ class AnimatedLink extends EAE_Widget_Base {
                 }
                 if(sett[control_name+'_graphic_type'] == 'lottie'){
                     if( (sett[control_name+'_lottie_animation_url'] != '' ) ||  (sett[control_name+'_source_json']['url'] != '') ) {
-                        icon_class += ' eae-lottie-animation eae-lottie';
-                        lottie_data = {
-                            'loop' : ( sett[control_name+'_lottie_animation_loop'] === 'yes' ) ? true : false,
-                            'reverse' : ( sett[control_name+'_lottie_animation_reverse'] === 'yes' ) ? true : false,
-                        } 
+                        let lottie_url = '';
                         if(sett[control_name+'_source'] == 'media_file' && (sett[control_name+'_source_json']['url'] != '')){
-                            lottie_data.url = sett[control_name+'_source_json']['url'];
+                            lottie_url = eaeSafeLottieUrl( sett[control_name+'_source_json']['url'] );
                         }else{
-                            lottie_data.url = sett[control_name+'_lottie_animation_url'];
+                            lottie_url = eaeSafeLottieUrl( sett[control_name+'_lottie_animation_url'] );
                         }
-                        view.addRenderAttribute('panel-icon-'+ index, 'data-lottie-settings', JSON.stringify(lottie_data));
+                        if( lottie_url !== '' ){
+                            icon_class += ' eae-lottie-animation eae-lottie';
+                            lottie_data = {
+                                'loop' : ( sett[control_name+'_lottie_animation_loop'] === 'yes' ) ? true : false,
+                                'reverse' : ( sett[control_name+'_lottie_animation_reverse'] === 'yes' ) ? true : false,
+                            }
+                            lottie_data.url = lottie_url;
+                            view.addRenderAttribute('panel-icon-'+ index, 'data-lottie-settings', JSON.stringify(lottie_data));
+                        }
                     }         
                 }
                 view.addRenderAttribute('panel-icon-'+ index, 'class', icon_class);
@@ -437,7 +441,7 @@ class AnimatedLink extends EAE_Widget_Base {
                             model: view.getEditModel()
                         };
                         var image_url = elementor.imagesManager.getImageUrl( image );
-                        imageHtml = '<img src="' + image_url + '" class="elementor-animation-' + settings.hover_animation + '" />';
+                        imageHtml = '<img src="' + _.escape( image_url ) + '" class="elementor-animation-' + _.escape( settings.hover_animation ) + '" />';
                         #>
                         <div {{{ view.getRenderAttributeString( 'panel-icon-'+ index ) }}}>
                             {{{imageHtml}}}

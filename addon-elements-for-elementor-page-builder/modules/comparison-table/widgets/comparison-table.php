@@ -2309,13 +2309,13 @@ class ComparisonTable extends EAE_Widget_Base {
 									<# if ( settings['ribbons_position_' + i ]=='top' ) { #>
 										<div class="eae-ct-ribbons-wrapper-top">
 											<span class="eae-ct-ribbons-inner-top">
-												{{{ settings['table_ribbon_text_'  + i ] }}}
+												{{{ elementor.helpers.sanitize( settings['table_ribbon_text_'  + i ] ) }}}
 											</span>
 										</div>
 										<# } else { #>
 											<div class="eae-ct-ribbons-wrapper">
 												<span class="eae-ct-ribbons-inner">
-													{{{ settings['table_ribbon_text_'  + i ] }}}
+													{{{ elementor.helpers.sanitize( settings['table_ribbon_text_'  + i ] ) }}}
 												</span>
 											</div>
 
@@ -2323,7 +2323,7 @@ class ComparisonTable extends EAE_Widget_Base {
 								<li class="eae-ct-heading eae-table-" {{{i}}}>
 									<# } #>
 										<div class="eae-ct-heading-inner">
-											{{{ settings['table_title_' + i ] }}}
+											{{{ elementor.helpers.sanitize( settings['table_title_' + i ] ) }}}
 										</div>
 								</li>
 						<# } } #>
@@ -2343,7 +2343,7 @@ class ComparisonTable extends EAE_Widget_Base {
 								 view.addRenderAttribute( 'feature_heading' , 'rowspan' , '2' ); 
 							} 
 							#>
-								<td {{{ view.getRenderAttributeString('feature_heading') }}}> {{{cont}}}</td>
+								<td {{{ view.getRenderAttributeString('feature_heading') }}}> {{{ elementor.helpers.sanitize( cont ) }}}</td>
 								<# for ( var i=1; i <=settings.table_count; i++ ) {
 									if(settings['hide_table_' + i] != 'yes') { 
 										if ( settings[ 'table_ribbon_' + i ]=='yes' ) { 
@@ -2355,21 +2355,21 @@ class ComparisonTable extends EAE_Widget_Base {
 												<# if ( settings[ 'ribbons_position_' + i ]=='top' ) { #>
 													<div class="eae-ct-ribbons-wrapper-top">
 														<span class="eae-ct-ribbons-inner-top">
-															{{{ settings[ 'table_ribbon_text_' + i ] }}}
+															{{{ elementor.helpers.sanitize( settings[ 'table_ribbon_text_' + i ] ) }}}
 														</span>
 													</div>
 												<# } else { #>
 													<div class="eae-ct-ribbons-wrapper">
 														<span class="eae-ct-ribbons-inner">
-															{{{ settings[ 'table_ribbon_text_' + i ] }}}
+															{{{ elementor.helpers.sanitize( settings[ 'table_ribbon_text_' + i ] ) }}}
 														</span>
 													</div>
 												<# } #>
-												{{{ settings[ 'table_title_' + i ] }}}
+												{{{ elementor.helpers.sanitize( settings[ 'table_title_' + i ] ) }}}
 											</td>	
 										<# } else { #>
 											<td class="eae-ct-heading eae-table-{{{ i }}}">
-											{{{ settings[ 'table_title_' + i ] }}}
+											{{{ elementor.helpers.sanitize( settings[ 'table_title_' + i ] ) }}}
 											</td>
 											<# } #>	
 										<# }  #>
@@ -2385,7 +2385,7 @@ class ComparisonTable extends EAE_Widget_Base {
 								} 
 							#>
 
-								<td {{{view.getRenderAttributeString('fet_heading') }}}> {{{settings['feature_box_heading']}}}</td>
+								<td {{{view.getRenderAttributeString('fet_heading') }}}> {{{ elementor.helpers.sanitize( settings['feature_box_heading'] ) }}}</td>
 								<# for ( var j=1; j <=settings.table_count; j++ ) { #>
 									<# if(settings['hide_table_' + j] != 'yes'){ #>
 										<td class="eae-ct-plan eae-table-{{{ j }}}">
@@ -2393,18 +2393,18 @@ class ComparisonTable extends EAE_Widget_Base {
 
 												<# if ( settings[ 'table_offer_discount_' + j ]=='yes' ) { #>
 													<span class="eae-ct-original-price">
-														{{{ settings[ 'table_currency_symbol_' + j ] + settings[ 'table_original_price_' + j ] }}}
+														{{{ elementor.helpers.sanitize( settings[ 'table_currency_symbol_' + j ] + settings[ 'table_original_price_' + j ] ) }}}
 													</span>
 													<# } var price=settings[ 'table_price_' + j].split("."); var fractional_price='' ; if ( price.length> 1 ) {
 
 														fractional_price = '<span class="eae-ct-fractional-price">' + price[1] + '</span>';
 														}
 														#>
-														<span class="eae-ct-currency"> {{{ settings[ 'table_currency_symbol_' + j ] }}} </span>
-														<span class="eae-ct-price"> {{{ price[0] }}} </span>
-														{{{ fractional_price }}}
+														<span class="eae-ct-currency"> {{{ elementor.helpers.sanitize( settings[ 'table_currency_symbol_' + j ] ) }}} </span>
+														<span class="eae-ct-price"> {{{ elementor.helpers.sanitize( price[0] ) }}} </span>
+														{{{ elementor.helpers.sanitize( fractional_price ) }}}
 											</div>
-											<span class="eae-ct-duration"> {{{ settings[ 'table_duration_' + j ] }}} </span>
+											<span class="eae-ct-duration"> {{{ elementor.helpers.sanitize( settings[ 'table_duration_' + j ] ) }}} </span>
 										</td>
 									<# } #>
 								<# } #>
@@ -2419,7 +2419,7 @@ class ComparisonTable extends EAE_Widget_Base {
 												<# } else { #>
 													<span>
 														<# }#>
-															{{{ settings['features_text'][ x - 1 ]['legend_feature_text'] }}}
+															{{{ elementor.helpers.sanitize( settings['features_text'][ x - 1 ]['legend_feature_text'] ) }}}
 													</span>
 													<# if ( settings['tooltip_type'] == 'icon' ) { #>
 														<div class="tooltip">
@@ -2430,11 +2430,11 @@ class ComparisonTable extends EAE_Widget_Base {
 															</div>
 													<# } #>
 																<span class="tooltiptext">
-																	{{{ settings['features_text'][ x - 1 ]['legend_feature_tooltip_text'] }}}
+																	{{{ elementor.helpers.sanitize( settings['features_text'][ x - 1 ]['legend_feature_tooltip_text'] ) }}}
 																</span>
 														</div>
 														<# } else { #>
-															{{{ settings['features_text'][ x - 1 ]['legend_feature_text'] }}}
+															{{{ elementor.helpers.sanitize( settings['features_text'][ x - 1 ]['legend_feature_text'] ) }}}
 														<# } #>
 											</span>
 										</td>	
@@ -2451,7 +2451,7 @@ class ComparisonTable extends EAE_Widget_Base {
 														#>
 														<i class=" {{{ icon }}}"></i>
 														<# } else { #>
-															{{{ settings[ 'feature_items_' + j ][ x - 1 ]['feature_text'] }}}
+															{{{ elementor.helpers.sanitize( settings[ 'feature_items_' + j ][ x - 1 ]['feature_text'] ) }}}
 															<# } } else { #>
 																<# } #>
 												</td>
@@ -2460,7 +2460,7 @@ class ComparisonTable extends EAE_Widget_Base {
 							</tr>
 						<# } #>
 						<# var button_heading='' ; if(settings['button_heading_text'] !='' ){ view.addRenderAttribute( 'button_heading' , 'class' , 'eae-ct-button-heading' ); button_heading=settings['button_heading_text'] } #>
-							<td {{{ view.getRenderAttributeString( 'button_heading' ) }}}> {{{ button_heading }}} </td>
+							<td {{{ view.getRenderAttributeString( 'button_heading' ) }}}> {{{ elementor.helpers.sanitize( button_heading ) }}} </td>
 							<# for ( j=1; j <=settings['table_count']; j++ ) { 
 								if(settings['hide_table_' + j] != 'yes'){
 									view.addRenderAttribute( 'button_' + j + '-link-attributes' , 'href' , _.escape(settings[ 'item_link_' + j ]['url']) ); 
@@ -2473,7 +2473,7 @@ class ComparisonTable extends EAE_Widget_Base {
 									} #>
 									<td class="eae-table-{{{ j }}}">
 										<# if ( settings[ 'button_text_' . j ] !=='' ) { #>
-											<a {{{ view.getRenderAttributeString( 'button_' + j + '-link-attributes' ) }}}> {{{ settings[ 'button_text_' + j ] }}} </a>
+											<a {{{ view.getRenderAttributeString( 'button_' + j + '-link-attributes' ) }}}> {{{ elementor.helpers.sanitize( settings[ 'button_text_' + j ] ) }}} </a>
 											<# } #>
 									</td>
 								<# } #>	

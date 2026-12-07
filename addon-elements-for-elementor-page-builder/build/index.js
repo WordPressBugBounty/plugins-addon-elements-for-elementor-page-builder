@@ -12,7 +12,7 @@
 
 		if (isLottiePanle != null) {
 			let lottie_data = JSON.parse(isLottiePanle.getAttribute('data-lottie-settings'));
-			let eae_animation = lottie.loadAnimation({
+			let eae_animation = eaeLottie.loadAnimation({
 				container: isLottiePanle,
 				path: lottie_data.url,
 				renderer: "svg",
@@ -50,7 +50,7 @@
 
 		if (uniLottie != null) {
 			let lottie_data = JSON.parse(uniLottie.getAttribute('data-lottie-settings'));
-			let eae_animation = lottie.loadAnimation({
+			let eae_animation = eaeLottie.loadAnimation({
 				container: uniLottie,
 				path: lottie_data.url,
 				renderer: "svg",
@@ -63,7 +63,7 @@
 		}
 		if (titleLottie != null) {
 			let lottie_data = JSON.parse(titleLottie.getAttribute('data-lottie-settings'));
-			let eae_animation = lottie.loadAnimation({
+			let eae_animation = eaeLottie.loadAnimation({
 				container: titleLottie,
 				path: lottie_data.url,
 				renderer: "svg",
@@ -76,7 +76,7 @@
 		}
 		if (separatorLottie != null) {
 			let lottie_data = JSON.parse(separatorLottie.getAttribute('data-lottie-settings'));
-			let eae_animation = lottie.loadAnimation({
+			let eae_animation = eaeLottie.loadAnimation({
 				container: separatorLottie,
 				path: lottie_data.url,
 				renderer: "svg",
@@ -116,7 +116,7 @@
             isLottiePanle = flexList.querySelector('.eae-lottie');
 		    if (isLottiePanle != null) {
                 let lottie_data = JSON.parse(isLottiePanle.getAttribute('data-lottie-settings'));
-                let eae_animation = lottie.loadAnimation({
+                let eae_animation = eaeLottie.loadAnimation({
                     container: isLottiePanle,
                     path: lottie_data.url,
                     renderer: "svg",
@@ -228,7 +228,7 @@
 			isLottiePanle = flexList.querySelector(cssClass);
 		    if (isLottiePanle != null) {
                 let lottie_data = JSON.parse(isLottiePanle.getAttribute('data-lottie-settings'));
-                let eae_animation = lottie.loadAnimation({
+                let eae_animation = eaeLottie.loadAnimation({
                     container: isLottiePanle,
                     path: lottie_data.url,
                     renderer: "svg",
@@ -876,9 +876,17 @@ const isEditMode = () => {
     return false;
 }
 
+// Elementor element IDs and EAE slider IDs contain only letters and numbers.
+// Anything else (e.g. forged markup) must never be built into a selector passed to Swiper.
+const eaeValidId = (id) => /^[a-z0-9]+$/i.test(String(id));
+
 class SwiperBase{
 
     constructor(data, wid, scope = null) {
+
+        if (!eaeValidId(wid) && scope === null) {
+            return;
+        }
 
         let swiper = [];
         let swiperContainer = '.elementor-element-' + wid + ' .eae-swiper-container';
@@ -887,6 +895,9 @@ class SwiperBase{
         if (scope !== null) {
             wid = scope.data('id');
             const slideId = scope.find('.eae-swiper-container').data('eae-slider-id');
+            if (!eaeValidId(wid) || !eaeValidId(slideId)) {
+                return;
+            }
             swiperContainer = '.elementor-element-' + wid + ' .eae-swiper-container[data-eae-slider-id="' + slideId + '"]';
 			wclass = '.elementor-element-' + wid + ' .eae-slider-id-' + slideId;
         }
@@ -1226,7 +1237,7 @@ class SwiperBase{
 
                     if (isLottiePanle != null) {
                         let lottie_data = JSON.parse(isLottiePanle.getAttribute('data-lottie-settings'));
-                        let eae_animation = lottie.loadAnimation({
+                        let eae_animation = eaeLottie.loadAnimation({
                             container: isLottiePanle,
                             path: lottie_data.url,
                             renderer: "svg",
@@ -1344,10 +1355,13 @@ class SwiperBase{
 
 (function ($) {
 	const EAEBusinessHours = function ($scope) {
-        const businessHours = document.querySelectorAll(".wta-eae-business-heading-wrapper");
-        const eId = $scope.attr('data-id');
-        const element = document.querySelector('.elementor-element-' + eId);
-        const wrapper = element.querySelector('.wts-eae-business-days');    
+        // Only this widget's own markup (never matching elements elsewhere on the page).
+        const element = $scope[0];
+        const businessHours = element.querySelectorAll(".wta-eae-business-heading-wrapper");
+        const wrapper = element.querySelector('.wts-eae-business-days');
+        if (!wrapper) {
+            return;
+        }
         let titleIcon = element.querySelector('.eae-tile-icon.eae-lottie-animation');
         let LottieData = wrapper.querySelectorAll('.eae-business-weekdays-wrapper');
         
@@ -1355,7 +1369,7 @@ class SwiperBase{
             isLottiePanle = data.querySelector('.eae-lottie');
             if (isLottiePanle != null) {
                 let lottie_data = JSON.parse(isLottiePanle.getAttribute('data-lottie-settings'));
-                let eae_animation = lottie.loadAnimation({
+                let eae_animation = eaeLottie.loadAnimation({
                     container: isLottiePanle,
                     path: lottie_data.url,
                     renderer: "svg",
@@ -1370,7 +1384,7 @@ class SwiperBase{
 
         if (titleIcon != null) {
 			let lottie_data = JSON.parse(titleIcon.getAttribute('data-lottie-settings'));
-			let eae_animation = lottie.loadAnimation({
+			let eae_animation = eaeLottie.loadAnimation({
 				container: titleIcon,
 				path: lottie_data.url,
 				renderer: "svg",
@@ -1384,9 +1398,6 @@ class SwiperBase{
 
 
         businessHours.forEach(data => {
-           
-        const eId = $scope.attr('data-id');
-        const element = document.querySelector('.elementor-element-' + eId);
        
        
         
@@ -1430,7 +1441,7 @@ class SwiperBase{
                     var datedisplay = date;
                     glbCurrenttime = date.getTime();
                     const biTimehtml = data.querySelector('.eae-indicator-time');
-                    biTimehtml.innerHTML= datedisplay.toLocaleString('en-US',options);
+                    biTimehtml.textContent = datedisplay.toLocaleString('en-US',options);
                 }
             }
             if(offset >= 0 || offset <= 0){
@@ -1448,7 +1459,7 @@ class SwiperBase{
            
             if(biTimehtml != undefined){
 
-                biTimehtml.innerHTML = datedisplay.toLocaleString('en-US',options);
+                biTimehtml.textContent = datedisplay.toLocaleString('en-US',options);
             }
         } 
 		function get_Time_Left(){
@@ -1474,13 +1485,13 @@ class SwiperBase{
 							
                             if(glbCurrenttime > Opentime && glbCurrenttime < Closetime){
 
-                                incicatorLabel.innerHTML = settings.openLableTxt;
+                                incicatorLabel.textContent = settings.openLableTxt;
                                 incicatorLabel.classList.add('bultr-lbl-open');
                                 incicatorLabel.classList.remove('bultr-lbl-close'); 
                                 break;
                             }
                             else{
-                                incicatorLabel.innerHTML = settings.closeLabelTxt;
+                                incicatorLabel.textContent = settings.closeLabelTxt;
                                 incicatorLabel.classList.add('bultr-lbl-close');
                                 incicatorLabel.classList.remove('bultr-lbl-open');
 
@@ -1509,13 +1520,13 @@ class SwiperBase{
                             
                             if(settings.openWrnMsg == 'yes'){
                                 if(openWrn){
-                                    openWrn.innerHTML = settings.openWrnMsgTxt + " " + openmints + " Minutes";
+                                    openWrn.textContent = settings.openWrnMsgTxt + " " + openmints + " Minutes";
                                 }
                                 else{
                                         openWrn = document.createElement('div');
                                         openWrn.setAttribute('class', 'bultr-bh-bi-open-wmsg');
                                         // incicatorLeft.appendChild(openWrn);
-                                        openWrn.innerHTML = settings.openWrnMsgTxt + " " + openmints + " Minutes";
+                                        openWrn.textContent = settings.openWrnMsgTxt + " " + openmints + " Minutes";
                                 }
                             }        
                         }
@@ -1523,7 +1534,7 @@ class SwiperBase{
                     }
                     else{
                         if(openWrn){
-                            openWrn.innerHTML = "";
+                            openWrn.textContent = "";
                         }
                     }
                     //closing warning
@@ -1535,21 +1546,21 @@ class SwiperBase{
                             if(closemints > 0){
                                 if(settings.closeWrnMsg == 'yes'){
                                     if(closeWrn){
-                                        closeWrn.innerHTML = settings.closeWrnMsgText + " " + closemints + " Minutes";
+                                        closeWrn.textContent = settings.closeWrnMsgText + " " + closemints + " Minutes";
                                         
                                     }
                                     else{
                                         closeWrn = document.createElement('div');
                                         closeWrn.setAttribute('class', 'bultr-bh-bi-close-wmsg');
                                         // incicatorLeft.appendChild(closeWrn);
-                                        closeWrn.innerHTML = settings.closeWrnMsgText + " " + closemints + " Minutes";
+                                        closeWrn.textContent = settings.closeWrnMsgText + " " + closemints + " Minutes";
                                     }
-                                    closeWrn.innerHTML = settings.closeWrnMsgText + " " + closemints + " Minutes";
+                                    closeWrn.textContent = settings.closeWrnMsgText + " " + closemints + " Minutes";
                                 } 
                             }
                             else{
                                 if(closeWrn){
-                                    closeWrn.innerHTML = "";
+                                    closeWrn.textContent = "";
                                 }
                             } 
                         }
@@ -1583,7 +1594,7 @@ class SwiperBase{
 
 		if (isLottiePanle != null) {
 			let lottie_data = JSON.parse(isLottiePanle.getAttribute('data-lottie-settings'));
-			let eae_animation = lottie.loadAnimation({
+			let eae_animation = eaeLottie.loadAnimation({
 				container: isLottiePanle,
 				path: lottie_data.url,
 				renderer: "svg",
@@ -1601,7 +1612,7 @@ class SwiperBase{
 		if (buttonsLottiePanel != null) {
 			buttonsLottiePanel.forEach(function(element){
 				let lottie_data = JSON.parse(element.getAttribute('data-lottie-settings'));
-				let eae_animation = lottie.loadAnimation({
+				let eae_animation = eaeLottie.loadAnimation({
 					container: element,
 					path: lottie_data.url,
 					renderer: "svg",
@@ -1920,7 +1931,7 @@ class SwiperBase{
                 isLottiePanel = wrapper.querySelector('.eae-lottie');
                 if (isLottiePanel != null) {
                     let lottie_data = JSON.parse(isLottiePanel.getAttribute('data-lottie-settings'));
-                    let eae_animation = lottie.loadAnimation({
+                    let eae_animation = eaeLottie.loadAnimation({
                         container: isLottiePanel,
                         path: lottie_data.url,
                         renderer: "svg",
@@ -2068,7 +2079,7 @@ class SwiperBase{
             let isLottiePanle = data.querySelector('.eae-lottie');
             if (isLottiePanle != null) {
                 let lottie_data = JSON.parse(isLottiePanle.getAttribute('data-lottie-settings'));
-                let eae_animation = lottie.loadAnimation({
+                let eae_animation = eaeLottie.loadAnimation({
                     container: isLottiePanle,
                     path: lottie_data.url,
                     renderer: "svg",
@@ -2251,7 +2262,7 @@ class SwiperBase{
             let eaeLottie = faq.querySelector('.eae-lottie');
 		    if (eaeLottie != null) {
                 let lottie_data = JSON.parse(eaeLottie.getAttribute('data-lottie-settings'));
-                let eae_animation = lottie.loadAnimation({
+                let eae_animation = window.eaeLottie.loadAnimation({
                     container: eaeLottie,
                     path: lottie_data.url,
                     renderer: "svg",
@@ -2344,7 +2355,7 @@ class SwiperBase{
             isLottiePanle = data.querySelector('.eae-lottie');
             if (isLottiePanle != null) {
                 let lottie_data = JSON.parse(isLottiePanle.getAttribute('data-lottie-settings'));
-                let eae_animation = lottie.loadAnimation({
+                let eae_animation = eaeLottie.loadAnimation({
                     container: isLottiePanle,
                     path: lottie_data.url,
                     renderer: "svg",
@@ -2465,11 +2476,13 @@ class SwiperBase{
 				
 					elementor.hooks.addFilter('elementor_pro/forms/content_template/field/eae_dynamic_upload', function (inputField, item, settings) {
 					
+						// Same rule as Elementor Pro's field ID (ID_SANITIZE_FILTER): letters, numbers and underscore only.
+						const customId = String( item.custom_id || '' ).replace( /[^\w]/g, '' );
 						let allow_multiple_upload = '';
-						let name = 'form_fields[' + item.custom_id + ']';
+						let name = 'form_fields[' + customId + ']';
 						if ( item.dynamic_allow_multiple_upload ) {
 							allow_multiple_upload = 'multiple';
-							name = 'form_fields[' + item.custom_id + '][]';
+							name = 'form_fields[' + customId + '][]';
 						}
 
 						if ( ! item.dynamic_file_sizes ) {
@@ -2477,8 +2490,8 @@ class SwiperBase{
 							data_maxsize_message = 'This file exceeds the maximum allowed size.';
 						}
 						
-						inputField = '<input class="elementor-field elementor-size-sm elementor-upload-field" type="file" name="' + name + '" id="form-field-' + item.custom_id + '" ' + allow_multiple_upload + ' />';
-						inputField += '<div class="eae-uploads elementor-repeater-item-' + item._id + '">';
+						inputField = '<input class="elementor-field elementor-size-sm elementor-upload-field" type="file" name="' + name + '" id="form-field-' + customId + '" ' + allow_multiple_upload + ' />';
+						inputField += '<div class="eae-uploads elementor-repeater-item-' + _.escape( item._id ) + '">';
 						inputField += '<div class="eae-upload-item" data-upload-id="1" data-upload-field="' + name + '">';
 						inputField += '<span class="eae-upload-close">';
 						inputField += '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024"><path fill="currentColor" d="M512 64a448 448 0 1 1 0 896 448 448 0 0 1 0-896zm0 393.664L407.936 353.6a38.4 38.4 0 1 0-54.336 54.336L457.664 512 353.6 616.064a38.4 38.4 0 1 0 54.336 54.336L512 566.336 616.064 670.4a38.4 38.4 0 1 0 54.336-54.336L566.336 512 670.4 407.936a38.4 38.4 0 1 0-54.336-54.336L512 457.664z"></path></svg>';
@@ -2491,6 +2504,8 @@ class SwiperBase{
 				
 					elementor.hooks.addFilter('elementor_pro/forms/content_template/field/eae_wysiwyg',
 						function (inputField, item, settings) {
+							// Same rule as Elementor Pro's field ID (ID_SANITIZE_FILTER): letters, numbers and underscore only.
+							const customId = String( item.custom_id || '' ).replace( /[^\w]/g, '' );
 							let itemValue = '';
 							const required = item.required ? 'required' : '';
 							const rows = item.wysiwyg_rows;
@@ -2499,10 +2514,10 @@ class SwiperBase{
 								
 							inputField = '';
 							inputField += '<div style="width:100%">';
-							inputField += '<textarea class="elementor-field-wysiwyg elementor-field" row="' + rows + '" placeholder="' + placeholder + '" name="form_fields[' + item.custom_id + ']" id="form-field-' + item.custom_id + '" ' + required + '>' + itemValue + '</textarea>';
+							inputField += '<textarea class="elementor-field-wysiwyg elementor-field" row="' + _.escape( rows ) + '" placeholder="' + placeholder + '" name="form_fields[' + customId + ']" id="form-field-' + customId + '" ' + required + '>' + itemValue + '</textarea>';
 							script = "<script>" +
-								"wp.editor.remove('form-field-" + item.custom_id + "'); " +
-								"wp.editor.initialize('form-field-" + item.custom_id + "', { " +
+								"wp.editor.remove('form-field-" + customId + "'); " +
+								"wp.editor.initialize('form-field-" + customId + "', { " +
 								"tinymce: { " +
 										"toolbar1: 'fontsizeselect,backcolor,bold,italic,underline,bullist,numlist,blockquote,alignleft,aligncenter,alignright,alignjustify,link,wp_more,fullscreen,wp_adv'," +
 										"toolbar2: 'strikethrough,hr,forecolor,pastetext,removeformat,charmap,outdent,indent,undo,redo,wp_help'" +
@@ -2578,7 +2593,7 @@ class SwiperBase{
                 if (isLottiePanel != null) {
                     isLottiePanel.forEach(function (element) {
                         let lottie_data = JSON.parse(element.getAttribute('data-lottie-settings'));
-                        let eae_animation = lottie.loadAnimation({
+                        let eae_animation = eaeLottie.loadAnimation({
                             container: element,
                             path: lottie_data.url,
                             renderer: "svg",
@@ -2647,7 +2662,7 @@ class SwiperBase{
 		if (isLottiePanle != null) {
 			let lottie_data = JSON.parse(isLottiePanle.getAttribute('data-lottie-settings'));
 			
-			let eae_animation = lottie.loadAnimation({
+			let eae_animation = eaeLottie.loadAnimation({
 				container: isLottiePanle,
 				path: lottie_data.url,
 				renderer: "svg",
@@ -2918,7 +2933,7 @@ class SwiperBase{
                 markers.forEach(function (element){
                     if(element != null){
                         let lottie_data = JSON.parse(element.getAttribute('data-lottie-settings'));
-                        let eae_animation = lottie.loadAnimation({
+                        let eae_animation = eaeLottie.loadAnimation({
                             container: element,
                             appendTo: 'parent',
                             path: lottie_data.url,
@@ -2967,7 +2982,7 @@ class SwiperBase{
 
         if (isLottiePanle != null) {
 			let lottie_data = JSON.parse(isLottiePanle.getAttribute('data-lottie-settings'));
-			let eae_animation = lottie.loadAnimation({
+			let eae_animation = eaeLottie.loadAnimation({
 				container: isLottiePanle,
 				path: lottie_data.url,
 				renderer: "svg",
@@ -3049,7 +3064,7 @@ class SwiperBase{
                 isLottiePanle = data.querySelector('.eae-lottie');
                 if (isLottiePanle != null) {
                     let lottie_data = JSON.parse(isLottiePanle.getAttribute('data-lottie-settings'));
-                    let eae_animation = lottie.loadAnimation({
+                    let eae_animation = eaeLottie.loadAnimation({
                         container: isLottiePanle,
                         path: lottie_data.url,
                         renderer: "svg",
@@ -3108,7 +3123,7 @@ class SwiperBase{
                 if (isLottiePanel != null) {
                     isLottiePanel.forEach(element => {
                         let lottie_data = JSON.parse(element.getAttribute('data-lottie-settings'));
-                        let eae_animation = lottie.loadAnimation({
+                        let eae_animation = eaeLottie.loadAnimation({
                             container: element,
                             path: lottie_data.url,
                             renderer: "svg",
@@ -3407,6 +3422,17 @@ class SwiperBase{
 
 (function ($){
 
+    // Heading text is read with textContent (which decodes entities) and the list is
+    // built as HTML, so escape text and attribute values before adding them.
+    var eaeTocEscape = function (value) {
+        return String(value === undefined || value === null ? '' : value)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    };
+
     $(window).on('elementor/frontend/init', function () {
         var ModuleHandler = elementorModules.frontend.handlers.Base,
 			TableOfContentHandler;
@@ -3528,7 +3554,7 @@ class SwiperBase{
                 isLottiePanel = wrapper.querySelector('.eae-lottie');
                 if (isLottiePanel != null) {
                     let lottie_data = JSON.parse(isLottiePanel.getAttribute('data-lottie-settings'));
-                    let eae_animation = lottie.loadAnimation({
+                    let eae_animation = eaeLottie.loadAnimation({
                         container: isLottiePanel,
                         path: lottie_data.url,
                         renderer: "svg",
@@ -3605,9 +3631,9 @@ class SwiperBase{
                             break;
                         }
                         if(level === headingData[i].level) {
-                            let headingsLink = "<a class='eae-toc-heading-anchor eae-toc-heading-anchor-"+ i +"' href='#eae-toc-heading-anchor-"+ i +"'>" + headingData[i].text + "</a></div>";
+                            let headingsLink = "<a class='eae-toc-heading-anchor eae-toc-heading-anchor-"+ i +"' href='#eae-toc-heading-anchor-"+ i +"'>" + eaeTocEscape( headingData[i].text ) + "</a></div>";
                             if(settings.marker_type == 'bullets'){
-                                headingsLink = headingsLinkDiv + '<i class="'+ settings.icon.value +'"></i>' + headingsLink + headingDivClo;
+                                headingsLink = headingsLinkDiv + '<i class="'+ eaeTocEscape( settings.icon && settings.icon.value ) +'"></i>' + headingsLink + headingDivClo;
                             }else{
                                 headingsLink = headingsLinkDiv + headingsLink + headingDivClo;
                             }
@@ -4074,7 +4100,7 @@ class SwiperBase{
                     isLottiePanels.forEach(isLottiePanel=>{
                        // console.log('lottie', isLottiePanel);
                         let lottie_data = JSON.parse(isLottiePanel.getAttribute('data-lottie-settings'));
-                        let eae_animation = lottie.loadAnimation({
+                        let eae_animation = eaeLottie.loadAnimation({
                             container: isLottiePanel,
                             path: lottie_data.url,
                             renderer: "svg",
@@ -4164,7 +4190,7 @@ class SwiperBase{
             
             if (isLottiePanle != null) {
                 let lottie_data = JSON.parse(isLottiePanle.getAttribute('data-lottie-settings'));
-                let eae_animation = lottie.loadAnimation({
+                let eae_animation = eaeLottie.loadAnimation({
                     container: isLottiePanle,
                     path: lottie_data.url,
                     renderer: "svg",
@@ -4612,7 +4638,7 @@ class SwiperBase{
                 let isLottiePanle = wrapper.querySelector('.eae-lottie');
                 if (isLottiePanle != null) {
                     let lottie_data = JSON.parse(isLottiePanle.getAttribute('data-lottie-settings'));
-                    let eae_animation = lottie.loadAnimation({
+                    let eae_animation = eaeLottie.loadAnimation({
                         container: isLottiePanle,
                         path: lottie_data.url,
                         renderer: "svg",
@@ -4794,7 +4820,7 @@ class SwiperBase{
                         let isLottiePanle = data.querySelector('.eae-lottie');
                         if (isLottiePanle != null) {
                             let lottie_data = JSON.parse(isLottiePanle.getAttribute('data-lottie-settings'));
-                            let eae_animation = lottie.loadAnimation({
+                            let eae_animation = eaeLottie.loadAnimation({
                                 container: isLottiePanle,
                                 path: lottie_data.url,
                                 renderer: "svg",
@@ -5013,7 +5039,14 @@ class SwiperBase{
 
                     const ajaxData = new FormData();
                     ajaxData.append('action', 'eae_youtube_ajax_videos');
-                    ajaxData.append('settings', JSON.stringify(settings));
+                    // The server loads the saved widget by page and widget ID.
+                    ajaxData.append('post_id', scope.closest('[data-elementor-id]').data('elementor-id') || '');
+                    ajaxData.append('widget_id', scope.data('id'));
+                    if (elementorFrontend.isEditMode()) {
+                        // The editor preview may have unsaved changes.
+                        ajaxData.append('is_editor', '1');
+                        ajaxData.append('settings', JSON.stringify(settings));
+                    }
                     ajaxData.append('next_page_token', pageToken);
                     ajaxData.append('eae_nonce', eae.nonce);
                     
@@ -5381,17 +5414,36 @@ class SwiperBase{
 /******/ 	
 /************************************************************************/
 /******/ 	/* webpack/runtime/define property getters */
-/******/ 	// define getter/value functions for harmony exports
-/******/ 	__webpack_require__.d = (exports, definition) => {
-/******/ 		for(var key in definition) {
-/******/ 			if(__webpack_require__.o(definition, key) && !__webpack_require__.o(exports, key)) {
-/******/ 				Object.defineProperty(exports, key, { enumerable: true, get: definition[key] });
+/******/ 	(() => {
+/******/ 		// define getter/value functions for harmony exports
+/******/ 		__webpack_require__.d = (exports, definition) => {
+/******/ 			if(Array.isArray(definition)) {
+/******/ 				var i = 0;
+/******/ 				while(i < definition.length) {
+/******/ 					var key = definition[i++];
+/******/ 					var binding = definition[i++];
+/******/ 					if(!__webpack_require__.o(exports, key)) {
+/******/ 						if(binding === 0) {
+/******/ 							Object.defineProperty(exports, key, { enumerable: true, value: definition[i++] });
+/******/ 						} else {
+/******/ 							Object.defineProperty(exports, key, { enumerable: true, get: binding });
+/******/ 						}
+/******/ 					} else if(binding === 0) { i++; }
+/******/ 				}
+/******/ 			} else {
+/******/ 				for(var key in definition) {
+/******/ 					if(__webpack_require__.o(definition, key) && !__webpack_require__.o(exports, key)) {
+/******/ 						Object.defineProperty(exports, key, { enumerable: true, get: definition[key] });
+/******/ 					}
+/******/ 				}
 /******/ 			}
-/******/ 		}
-/******/ 	};
+/******/ 		};
+/******/ 	})();
 /******/ 	
 /******/ 	/* webpack/runtime/hasOwnProperty shorthand */
-/******/ 	__webpack_require__.o = (obj, prop) => (Object.prototype.hasOwnProperty.call(obj, prop));
+/******/ 	(() => {
+/******/ 		__webpack_require__.o = (obj, prop) => (Object.prototype.hasOwnProperty.call(obj, prop))
+/******/ 	})();
 /******/ 	
 /************************************************************************/
 /******/ 	

@@ -895,6 +895,7 @@ body.elementor-editor-active .eae-particle-areas .tsparticles-canvas-el {
   color: #fff;
   display: inline-flex;
   line-height: 1;
+  background-color: var(--e-global-color-accent, #61ce70);
 }
 
 .eae-popup-link svg {

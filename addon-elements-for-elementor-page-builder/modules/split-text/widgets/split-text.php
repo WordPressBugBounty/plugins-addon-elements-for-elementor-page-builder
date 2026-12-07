@@ -317,7 +317,8 @@ class SplitText extends EAE_Widget_Base {
 
 		$this->add_render_attribute( 'eae-st-rest-text', 'class', 'eae-st-rest-text' );
 		
-		$split_count = $settings['split_count'] != '' ? $settings['split_count'] : 0;
+		// Split Count is a number; a bad value counts as 0 instead of causing a fatal error.
+		$split_count = absint( $settings['split_count'] );
 
 		?>
 			<div id="eae-at-<?php echo esc_attr($this->get_id()); ?>" class="eae-st-transform-text-wrapper">
@@ -326,8 +327,8 @@ class SplitText extends EAE_Widget_Base {
 						<?php echo sprintf( '<%1$s class="eae-st-transform-text-title">%2$s</%1$s>', 
 						Helper::validate_html_tag( $settings['title_size'], 
 						[ 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'div', 'span', 'p' ], 'h3' ), 
-						'<div ' . $this->get_render_attribute_string( 'eae-st-split-text' ) . '>' . substr( Helper::eae_wp_kses($settings['text']), 0, $split_count ) . '</div>'. 
-						'<div ' . $this->get_render_attribute_string( 'eae-st-rest-text' ) . '>' . substr( Helper::eae_wp_kses($settings['text']), $split_count, strlen( $settings['text'] ) - $split_count ) . '</div>' ); ?>
+						'<div ' . $this->get_render_attribute_string( 'eae-st-split-text' ) . '>' . Helper::eae_wp_kses( substr( $settings['text'], 0, $split_count ) ) . '</div>'. 
+						'<div ' . $this->get_render_attribute_string( 'eae-st-rest-text' ) . '>' . Helper::eae_wp_kses( substr( $settings['text'], $split_count ) ) . '</div>' ); ?>
 					<?php } else { ?>
 						<?php
 						$arr = explode( ' ', $settings['text'] );
@@ -339,8 +340,8 @@ class SplitText extends EAE_Widget_Base {
 								$split_text
 							);
 						} else {
-							$split_text = '<div ' . $this->get_render_attribute_string( 'eae-st-split-text' ) . '>' . implode( '     ', array_slice( $arr, 0, $split_count ) ) . '&nbsp;</div>';
-							$rest_text  = '<div ' . $this->get_render_attribute_string( 'eae-st-rest-text' ) . '>' . implode( ' ', array_slice( $arr, $split_count, count( $arr ) ) ) . '</div>';
+							$split_text = '<div ' . $this->get_render_attribute_string( 'eae-st-split-text' ) . '>' . Helper::eae_wp_kses( implode( '     ', array_slice( $arr, 0, $split_count ) ) ) . '&nbsp;</div>';
+							$rest_text  = '<div ' . $this->get_render_attribute_string( 'eae-st-rest-text' ) . '>' . Helper::eae_wp_kses( implode( ' ', array_slice( $arr, $split_count, count( $arr ) ) ) ) . '</div>';
 							printf(
 								'<%1$s class="eae-st-transform-text-title">%2$s</%1$s>',
 								Helper::validate_html_tag( $settings['title_size'], 

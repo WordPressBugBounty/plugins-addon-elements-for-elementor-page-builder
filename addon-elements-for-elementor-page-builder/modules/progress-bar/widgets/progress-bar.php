@@ -128,7 +128,7 @@ class Progress_Bar extends EAE_Widget_Base {
 		<div {{{ view.getRenderAttributeString( wrapperKey ) }}}>
 			<# if(settings.progress_value_show) { #>
 			<span {{{ view.getRenderAttributeString('pb_val_class') }}}>
-			{{{ settings.progress_value.size + '%' }}}
+			{{ settings.progress_value.size + '%' }}
 			</span>
 			<# } #>
 
@@ -139,7 +139,7 @@ class Progress_Bar extends EAE_Widget_Base {
 
 		<# if(settings.progress_title_show) { #>
 		<span {{{ view.getRenderAttributeString('pb_title_class') }}}>
-		{{{ settings.progress_title }}}
+		{{{ elementor.helpers.sanitize( settings.progress_title ) }}}
 		</span>
 		<# } #>
 		</div>

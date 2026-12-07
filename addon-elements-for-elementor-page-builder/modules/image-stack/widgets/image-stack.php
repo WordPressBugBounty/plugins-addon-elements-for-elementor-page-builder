@@ -606,7 +606,8 @@ class ImageStack extends EAE_Widget_Base {
                 $caption = wp_get_attachment_caption( $item['imgId']);
                 break;
             case 'title':
-                $caption = get_the_title( $item['imgId'] );
+                // Only an image's title, like wp_get_attachment_caption() above.
+                $caption = ( 'attachment' === get_post_type( $item['imgId'] ) ) ? get_the_title( $item['imgId'] ) : '';
                 break;
             case 'custom':
                 $caption = $settings['tooltip_cus'];

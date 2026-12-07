@@ -12,7 +12,7 @@ class WPML_EAE_Data_Table_Content extends WPML_Elementor_Module_With_Items {
 
 	public function get_fields() {
 		//return [ 'head_column_name','body_column_name'];
-       return ['body_column_name'];
+       return ['body_column_name', 'body_column_link' => [ 'url' ] ];
 	}
 
 	protected function get_title( $field ) {
@@ -24,6 +24,9 @@ class WPML_EAE_Data_Table_Content extends WPML_Elementor_Module_With_Items {
 			case 'body_column_name':
 			 	return esc_html__( 'Data Table - Body : Text', 'wts-eae' );
             
+
+			case 'url':
+				return esc_html__( 'Data Table - Body : Link', 'wts-eae' );
 
 			default:
 				return '';
@@ -38,6 +41,9 @@ class WPML_EAE_Data_Table_Content extends WPML_Elementor_Module_With_Items {
 			// 	return 'LINE';
             case 'body_column_name':
                  return 'LINE';
+
+			case 'url':
+				return 'LINK';
 
 			default:
 				return '';

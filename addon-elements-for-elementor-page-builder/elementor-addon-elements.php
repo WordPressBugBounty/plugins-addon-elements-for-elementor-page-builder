@@ -1,14 +1,14 @@
 <?php
 
 /**
- * Plugin Name: Addon Elements for Elementor (formerly Elementor Addon Elements)
+ * Plugin Name: Addon Elements for Elementor
  * Description: Addon Elements for Elementor comes with 60+ widgets and extensions to extend the power of Elementor Page Builder.
  * Plugin URI: https://wpbuilderaddons.com/addon-elements-elementor/
  * Author: WPVibes
- * Version: 1.15.1
+ * Version: 1.15.2
  * Author URI: https://wpvibes.com/
- * Elementor tested up to: 4.3.5
- * Elementor Pro tested up to: 4.3.0
+ * Elementor tested up to: 4.4.2
+ * Elementor Pro tested up to: 4.4.2
  * Text Domain: wts-eae
  * @package WTS_EAE
  */
@@ -19,7 +19,7 @@ if(! defined('EAE_FILE')){
 	define( 'EAE_URL', plugins_url( '/', __FILE__ ) );
 	define( 'EAE_PATH', plugin_dir_path( __FILE__ ) );
 	define( 'EAE_SCRIPT_SUFFIX', defined( 'SCRIPT_DEBUG' ) && SCRIPT_DEBUG ? '' : '.min' );
-	define( 'EAE_VERSION', '1.15.1' );
+	define( 'EAE_VERSION', '1.15.2' );
 }
 
 

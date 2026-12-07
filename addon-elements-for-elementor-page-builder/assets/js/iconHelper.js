@@ -1,4 +1,26 @@
 window.eae = {};
+
+/*
+ * Editor-side Lottie URL check (matches Helper::sanitize_lottie_url()).
+ * Returns the URL only when it resolves to http(s) (absolute, protocol-relative
+ * or relative); data:, blob:, javascript: and the like return ''.
+ */
+window.eaeSafeLottieUrl = function( url ){
+    if( typeof url !== 'string' ){
+        return '';
+    }
+    url = url.trim();
+    if( url === '' ){
+        return '';
+    }
+    try {
+        var protocol = new URL( url, window.location.href ).protocol;
+        return ( protocol === 'http:' || protocol === 'https:' ) ? url : '';
+    } catch ( e ) {
+        return '';
+    }
+};
+
 window.renderIconHtml = function(view,elementor,sett,control_name, wClass = '', index=''){
     // console.log("View => ", view);
     // data.addRenderAttribute('key', 'context', 'value');
@@ -21,18 +43,22 @@ window.renderIconHtml = function(view,elementor,sett,control_name, wClass = '', 
 
         if(sett[control_name+'_graphic_type'] == 'lottie'){
             if( (sett[control_name+'_lottie_animation_url'] != '' ) ||  (sett[control_name+'_source_json']['url'] != '') ) {
-                icon_class += ' eae-lottie-animation eae-lottie';
-                lottie_data = {
-                    'loop' : ( sett[control_name+'_lottie_animation_loop'] === 'yes' ) ? true : false,
-                    'reverse' : ( sett[control_name+'_lottie_animation_reverse'] === 'yes' ) ? true : false,
-                } 
+                let lottie_url = '';
                 if(sett[control_name+'_source'] == 'media_file' && (sett[control_name+'_source_json']['url'] != '')){
-                    lottie_data.url = sett[control_name+'_source_json']['url'];
+                    lottie_url = eaeSafeLottieUrl( sett[control_name+'_source_json']['url'] );
                 }else{
-                    lottie_data.url = sett[control_name+'_lottie_animation_url'];
+                    lottie_url = eaeSafeLottieUrl( sett[control_name+'_lottie_animation_url'] );
                 }
-                view.addRenderAttribute('panel-icon-'+ index, 'data-lottie-settings', JSON.stringify(lottie_data));
-            }         
+                if( lottie_url !== '' ){
+                    icon_class += ' eae-lottie-animation eae-lottie';
+                    lottie_data = {
+                        'loop' : ( sett[control_name+'_lottie_animation_loop'] === 'yes' ) ? true : false,
+                        'reverse' : ( sett[control_name+'_lottie_animation_reverse'] === 'yes' ) ? true : false,
+                        'url' : lottie_url,
+                    }
+                    view.addRenderAttribute('panel-icon-'+ index, 'data-lottie-settings', JSON.stringify(lottie_data));
+                }
+            }
         }
         view.addRenderAttribute('panel-icon-'+ index, 'class', icon_class);
         if(sett[control_name+'_graphic_type'] == 'lottie' ){
@@ -58,7 +84,7 @@ window.renderIconHtml = function(view,elementor,sett,control_name, wClass = '', 
                         model: view.getEditModel()
                     };
                     var image_url = elementor.imagesManager.getImageUrl( image );
-                    imageHtml = '<img src="' + image_url + '" />';
+                    imageHtml = '<img src="' + _.escape( image_url ) + '" />';
                     
                     iconHtml = `<span ${ view.getRenderAttributeString( 'panel-icon-'+ index ) }>
                                     ${imageHtml}

@@ -238,7 +238,7 @@ class Admin_Ui {
 												if(!empty($pro_text) && Plugin::$is_pro === false){
 													?>
 													<div class="eae-module-action eae-pro-missing">
-														<a href="https://wpvibes.link/go/eae-upgrade/" target="_blank">Upgrade to Pro</a>
+														<a href="https://qikly.ink/upgrade-to-pro" target="_blank">Upgrade to Pro</a>
 													</div>
 													<?php
 												}else{
@@ -379,7 +379,7 @@ class Admin_Ui {
 								<li>Lifetime deal available</li>
 								<li>14 Days Money Back Guarantee</li>					
 							</ul>
-							<a href="https://wpvibes.link/go/eae-upgrade" target="_blank" class="eae-go-pro">Upgrade Now</a>	
+							<a href="https://qikly.ink/upgrade-to-pro" target="_blank" class="eae-go-pro">Upgrade Now</a>	
 							<em>Give it a risk free trial with our <b>14 Days No Questions Asked</b> refund policy.</em>
 						</div>
 						<?php
@@ -412,11 +412,11 @@ class Admin_Ui {
 			],
 			'doc' => [
 				'label' => __('Documentation', 'wts-eae'),
-				'link'  => 'https://wpvibes.link/go/ea-docs/'
+				'link'  => 'https://qikly.ink/docs'
 			],
 			'support' => [
 				'label' => __('Get Support', 'wts-eae'),
-				'link'  => 'https://wpvibes.link/go/ea-support/'
+				'link'  => 'https://qikly.ink/support'
 			]
 		];
 
@@ -441,9 +441,7 @@ class Admin_Ui {
 					<path d="M1341.12 1209.21L1333.97 1268.77L1331.93 1285.81L1314.78 1286.38L1190.52 1290.49L1152.5 1208.3L1318.72 1186.98L1344.18 1183.72L1341.12 1209.21ZM1316.12 683.145L1308.97 742.711L1306.57 762.646L1286.65 760.175L1113.55 738.697C1097.18 739.32 1082.19 741.201 1068.54 744.26L1068.18 744.34L1067.82 744.407C1057.44 746.334 1046.41 748.858 1034.71 751.992L1041.32 931.298L1228.69 925.101L1248.6 924.441L1249.34 944.353L1250.58 977.962L1251.32 998.023L1231.25 998.688L1058.16 1004.41L905.141 673.686L921.182 673.156L1295.6 660.771L1318.9 660L1316.12 683.145ZM1093.07 720.091C1092.54 720.146 1092.01 720.202 1091.48 720.26C1092.54 720.144 1093.6 720.034 1094.67 719.93L1093.07 720.091Z" fill="#E82A5B"/>
 					<path d="M857.64 670.903L860.33 676.684L1134.74 1266.36L1141.35 1280.58H1018.45L1015.82 1274.63L949.157 1124.03H687.807L622.056 1274.58L619.437 1280.58H547.316L553.934 1266.36L828.339 676.684L831.028 670.903H857.64ZM710.438 1070.98H925.66L818.857 824.203L710.438 1070.98Z" fill="#183A59" stroke="#183A59" stroke-width="20"/>
 				</svg>
-
-
-				<h1>Addon Elements for Elementor <em style="font-size: 16px;">(formerly Elementor Addon Elements)</em></h1>
+				<h1>Addon Elements for Elementor</h1>
 				<span class="eae-version"><?php echo esc_html(EAE_VERSION); ?></span>
 			</div>
 
@@ -453,8 +451,7 @@ class Admin_Ui {
 					<?php
 					if (isset($nav_links) && count($nav_links)) {
 						foreach ($nav_links as $id => $link) {
-							
-							
+
 							$active = ($current_screen->id === $id) ? 'eae-nav-active' : '';
 
 							$target = '';

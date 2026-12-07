@@ -52,7 +52,8 @@ class CouponCode extends EAE_Widget_Base {
             '' => esc_html__( 'Select', 'wts-eae' ),
         ];
 
-        if(class_exists('WooCommerce')){
+        // Coupon codes are private: only users who can manage coupons get the list.
+        if(class_exists('WooCommerce') && current_user_can( 'edit_shop_coupons' )){
             $args = array(
                 'posts_per_page'   => -1,
                 'orderby'          => 'title',
@@ -2606,6 +2607,9 @@ class CouponCode extends EAE_Widget_Base {
                     }
                 }
                 $data= $this->prepareData($settings);
+                if ( empty( $data ) ) {
+                    return;
+                }
             } else {
                 echo "<div class='eae-cc-error message'><p class='elementor-alert elementor-alert-warning'>Activate WooCommerce</p></div>";
                return;
@@ -2800,7 +2804,7 @@ class CouponCode extends EAE_Widget_Base {
                     Helper::render_icon_html($settings,$this,'sta_title_icon','eae-cc-icon');
                     $btn_icon = ob_get_contents();
                     ob_end_clean();
-                    echo sprintf('<%1$s %2$s> %3$s %4$s </%1$s>', $tag, $this->get_render_attribute_string('btn_lin'), $data['title'], $btn_icon);
+                    echo sprintf('<%1$s %2$s> %3$s %4$s </%1$s>', $tag, $this->get_render_attribute_string('btn_lin'), Helper::eae_wp_kses( $data['title'] ), $btn_icon);
             ?>
            
             <?php } ?>
@@ -2815,8 +2819,40 @@ class CouponCode extends EAE_Widget_Base {
         $result = preg_replace_callback('/%%(.*?)%%/', function($matches) {
 			return '<span>' . $matches[1] . '</span>';
 		}, $result);
-		return $result;
+		return Helper::eae_wp_kses( $result );
 	}
+
+    /**
+     * Returns the selected coupon only if it may be shown.
+     *
+     * As Patchstack advised: the coupon must be a published WooCommerce coupon, and
+     * the user who authored the widget (the page or template author) must be able
+     * to manage coupons. Users who can manage coupons always see it, e.g. in preview.
+     *
+     * @param mixed $coupon_id Selected coupon ID.
+     *
+     * @return \WP_Post|null
+     */
+    protected function get_allowed_coupon( $coupon_id ) {
+        $coupon_id = absint( $coupon_id );
+        $coupon    = $coupon_id ? get_post( $coupon_id ) : null;
+        if ( ! $coupon || 'shop_coupon' !== $coupon->post_type || 'publish' !== $coupon->post_status ) {
+            return null;
+        }
+
+        if ( current_user_can( 'edit_shop_coupons' ) ) {
+            return $coupon;
+        }
+
+        // The page or template this widget is rendered in.
+        $document = \Elementor\Plugin::$instance->documents->get_current();
+        $page     = $document ? $document->get_main_post() : get_post( get_the_ID() );
+        if ( $page && user_can( (int) $page->post_author, 'edit_shop_coupons' ) ) {
+            return $coupon;
+        }
+
+        return null;
+    }
 
     public function prepareData($settings){
         $data = [];
@@ -2875,11 +2911,10 @@ class CouponCode extends EAE_Widget_Base {
               break;
             case 'dynamic':
 
-                $coupon_id = $settings['dynamic_coupon'];
-                if(empty($coupon_id)){
+                $coupon = $this->get_allowed_coupon( $settings['dynamic_coupon'] );
+                if ( ! $coupon ) {
                     return;
                 }
-                $coupon = get_post($coupon_id);
                 $coupon_object = new WC_Coupon($coupon->ID);
                 $coupon_code = $coupon_object->get_code();
                 if($coupon_object->get_date_expires() != null){

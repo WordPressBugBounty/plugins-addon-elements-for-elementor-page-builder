@@ -46,27 +46,41 @@ jQuery(document).ready(function (){
 		}
 
 		if( widget_type === 'eae-youtube-feeds' ) {
-			var wid = model.attributes.id;
-			var settings = model.attributes.settings.attributes;
-			var transient_key = 'eae_youtube_' +
-				settings.eae_youtube_source_type + '_' +
-				settings.eae_youtube_channel_input + '_' +
-				settings.eae_youtube_playlist_id + '_' +
-				settings.eae_youtube_search_keyword + '_' +
-				settings.eae_video_count + '_' +
-				settings.eae_cache_duration + '_' +
-				settings.eae_cache_limit;
+			// Namespaced and re-bound on each panel open, so only the open widget is refreshed.
+			jQuery(document).off('click.eaeYtfRefresh').on('click.eaeYtfRefresh', ".eae-ytf-refresh-cache-btn button", function () {
+				// Read the settings at click time; the server builds the cache key from them.
+				var settingsModel = model.get('settings');
+				var settings = settingsModel.attributes;
+				var controls = settingsModel.controls || {};
+				var keys = [
+					'eae_youtube_source_type',
+					'eae_youtube_channel_input',
+					'eae_youtube_playlist_id',
+					'eae_youtube_search_keyword',
+					'eae_request_mode',
+					'eae_cache_duration',
+					'eae_cache_limit',
+					'eae_video_count'
+				];
+				var cacheSettings = {};
+				keys.forEach(function (key) {
+					var value = settings[key];
+					// Like the server, a setting hidden by its condition counts as empty.
+					if (controls[key] && !elementor.helpers.isActiveControl(controls[key], settings, controls)) {
+						value = '';
+					}
+					cacheSettings[key] = (value === undefined || value === null) ? '' : String(value);
+				});
 
-			jQuery(document).on('click', ".eae-ytf-refresh-cache-btn button", function () { 
 				jQuery.ajax({
 					url: eaeEditor.ajaxurl,
 					dataType: 'json',
 					method: 'post',
 					data: {
 						action: 'eae_refresh_youtube_cache',
-						transient_key: transient_key,
 						nonce: eaeEditor.nonce,
-						widget_id : wid
+						post_id: elementor.config.document.id,
+						settings: cacheSettings
 					},
 					success: function (res) {
 						if(res.success == false){

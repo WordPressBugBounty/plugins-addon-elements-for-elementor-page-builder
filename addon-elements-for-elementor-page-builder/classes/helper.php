@@ -20,7 +20,6 @@ class Helper {
 	public function __construct() {
 
 		add_action( 'wp_ajax_eae_refresh_insta_cache', [ $this, 'ajax_refresh_insta_cache' ] );
-		add_action( 'wp_ajax_nopriv_eae_refresh_insta_cache', [ $this, 'ajax_refresh_insta_cache' ] );
 		add_action( 'wp_ajax_eae_add_to_cart', [ $this, 'ajax_wp_add_to_cart' ] );
 		add_action( 'wp_ajax_nopriv_eae_add_to_cart', [ $this, 'ajax_wp_add_to_cart' ] );
 
@@ -29,26 +28,54 @@ class Helper {
 		}
 	}
 
-	public function ajax_wp_add_to_cart(){
-
-		$nonce = $_POST['eae_nonce'];
-		if (!wp_verify_nonce($nonce, 'eae_forntend_ajax_nonce')) {
-			wp_send_json_error('Nonce is invalid');
+	public function ajax_wp_add_to_cart() {
+		// Buy Now button (Woo Products). Open to guests, like WooCommerce's own add to cart.
+		$nonce = isset( $_POST['eae_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['eae_nonce'] ) ) : '';
+		if ( ! wp_verify_nonce( $nonce, 'eae_forntend_ajax_nonce' ) ) {
+			wp_send_json_error( 'Nonce is invalid', 403 );
+			return;
 		}
-		$product_id = absint($_POST['product_id']);
 
-		$product_qty = absint($_POST['quantity']);
-		// echo "prd_id" . $product_id;
-		// echo "<br/>";
-		// echo "prd_qty" . $product_qty;
-		// die('dfafd');
-		$cart_item_key = WC()->cart->add_to_cart($product_id, $product_qty);
-		// echo '<pre>';  print_r($cart_item_key); echo '</pre>';
-		// die('dfadf');
-		wp_send_json($cart_item_key);
+		if ( ! function_exists( 'wc_get_product' ) || ! function_exists( 'WC' ) || ! WC()->cart ) {
+			wp_send_json_error( 'Cart is not available', 400 );
+			return;
+		}
 
-		wp_die();
+		$product_id = isset( $_POST['product_id'] ) ? absint( $_POST['product_id'] ) : 0;
+		$quantity   = isset( $_POST['quantity'] ) ? absint( $_POST['quantity'] ) : 0;
+		$quantity   = $quantity > 0 ? $quantity : 1;
+
+		$product = $product_id ? wc_get_product( $product_id ) : null;
+		if ( ! $product ) {
+			wp_send_json_error( 'Invalid product', 400 );
+			return;
+		}
+
+		// A variation is added as its parent product plus the variation.
+		$variation_id = 0;
+		$variation    = [];
+		if ( $product->is_type( 'variation' ) ) {
+			$variation_id = $product_id;
+			$product_id   = $product->get_parent_id();
+			$variation    = $product->get_variation_attributes();
+		}
+
+		// Password-protected products need the password first, as in WooCommerce.
+		if ( post_password_required( $product_id ) ) {
+			wp_send_json_error( 'This product is protected and cannot be purchased.', 403 );
+			return;
+		}
+
+		// Run the same checks as WooCommerce's own add to cart (password, stock, plugins).
+		if ( ! apply_filters( 'woocommerce_add_to_cart_validation', true, $product_id, $quantity, $variation_id, $variation ) ) {
+			wp_send_json_error( 'This product cannot be added to the cart.', 400 );
+			return;
+		}
+
+		$cart_item_key = WC()->cart->add_to_cart( $product_id, $quantity, $variation_id, $variation );
+		wp_send_json( $cart_item_key );
 	}
+
 
 	public function ajax_refresh_insta_cache() {
 		
@@ -115,7 +142,7 @@ class Helper {
 
 		$post_types = get_post_types( $args );
 
-		return $post_types;
+		return array_diff_key( $post_types, array_flip( $skip_post_types ) );
 	}
 
 	/**
@@ -124,9 +151,14 @@ class Helper {
 	 * @return [type]
 	 */
 	public function eae_get_post_settings( $settings ) {
-		$post_args['post_type'] = $settings['post_type'];
+		// Only public post types (as offered in the control); a forged type such as
+		// shop_coupon would list private records, so it falls back to posts.
+		$post_types = $this->eae_get_post_types();
+		$post_type  = isset( $settings['post_type'] ) && is_string( $settings['post_type'] ) && isset( $post_types[ $settings['post_type'] ] ) ? $settings['post_type'] : 'post';
 
-		if ( $settings['post_type'] === 'post' ) {
+		$post_args['post_type'] = $post_type;
+
+		if ( $post_type === 'post' ) {
 			$post_args['category'] = $settings['category'];
 		}
 
@@ -1840,17 +1872,32 @@ class Helper {
 		return $items;
 	}
 
-	public static function check_template($template_id){
-		$post = get_posts(
-			[
-				'post_type' => get_post_type($template_id),
-				'post__in' => [$template_id] 
-			]
-		);
+	/**
+	 * Returns the template ID when the current user may view it, '' otherwise.
+	 *
+	 * Mirrors Elementor Pro's Utils::has_invalid_post_permissions(): published
+	 * content is allowed; private, unpublished or password-protected content
+	 * only for users who can read/edit it.
+	 *
+	 * @param int|string $template_id Template ID.
+	 * @return int|string
+	 */
+	public static function check_template( $template_id ) {
+		$template_id = absint( $template_id );
+		$post        = $template_id ? get_post( $template_id ) : null;
 
-		if(!$post){
+		if ( ! $post ) {
 			return '';
 		}
+
+		$is_private        = 'private' === $post->post_status && ! current_user_can( 'read_private_posts', $post->ID );
+		$not_allowed       = 'publish' !== $post->post_status && ! current_user_can( 'edit_post', $post->ID );
+		$password_required = post_password_required( $post ) && ! current_user_can( 'edit_post', $post->ID );
+
+		if ( $is_private || $not_allowed || $password_required ) {
+			return '';
+		}
+
 		return $template_id;
 	}
 
@@ -1867,6 +1914,15 @@ class Helper {
 		static $rendering = [];
 
 		$template_id = absint( $template_id );
+
+		// WPML: render the template's translation for the current language.
+		if ( $template_id && has_filter( 'wpml_object_id' ) ) {
+			$post_type = get_post_type( $template_id );
+			if ( $post_type ) {
+				$template_id = absint( apply_filters( 'wpml_object_id', $template_id, $post_type, true ) );
+			}
+		}
+
 		if ( ! $template_id || isset( $rendering[ $template_id ] ) ) {
 			return '';
 		}
@@ -2171,7 +2227,64 @@ class Helper {
     }
 
 	/**
-	 * Add global Icon Html 
+	 * Returns a Lottie animation URL that is safe to hand to lottie.loadAnimation(),
+	 * or '' when it isn't. Only http/https and relative URLs pass (data:, blob:,
+	 * javascript: and other schemes are dropped). Runs at output only: the saved
+	 * setting is never changed, so existing content is kept.
+	 *
+	 * Sites can restrict the allowed hosts with the `eae/lottie/allowed_hosts`
+	 * filter; the site's own host and the uploads host are then always allowed.
+	 *
+	 * @since 1.15.2
+	 * @param mixed $url Animation JSON URL.
+	 * @return string
+	 */
+	public static function sanitize_lottie_url( $url ) {
+		if ( ! is_string( $url ) ) {
+			return '';
+		}
+
+		// Normalise the way browsers parse URLs: tab/CR/LF are dropped anywhere,
+		// control characters and spaces are trimmed from both ends.
+		$url = trim( str_replace( [ "\t", "\r", "\n" ], '', $url ), " \0..\x1F\x7F" );
+		if ( '' === $url ) {
+			return '';
+		}
+
+		// Any scheme other than http(s) (data:, blob:, javascript:, ...) is refused.
+		if ( preg_match( '#^([a-z][a-z0-9+.\-]*):#i', $url, $scheme ) && ! in_array( strtolower( $scheme[1] ), [ 'http', 'https' ], true ) ) {
+			return '';
+		}
+
+		// Keep spaces working (browsers encode them) instead of esc_url_raw() dropping them.
+		$url = str_replace( ' ', '%20', $url );
+
+		// Relative URLs are left as they are: esc_url_raw() would prefix them with http://.
+		if ( preg_match( '#^(https?:)?//#i', $url ) ) {
+			$url = esc_url_raw( $url, [ 'http', 'https' ] );
+			if ( '' === $url ) {
+				return '';
+			}
+		}
+
+		$allowed_hosts = apply_filters( 'eae/lottie/allowed_hosts', [], $url );
+		$allowed_hosts = is_array( $allowed_hosts ) ? array_filter( array_map( 'strtolower', array_filter( $allowed_hosts, 'is_string' ) ) ) : [];
+		if ( empty( $allowed_hosts ) ) {
+			return $url;
+		}
+
+		$uploads         = wp_get_upload_dir();
+		$allowed_hosts[] = strtolower( (string) wp_parse_url( home_url(), PHP_URL_HOST ) );
+		$allowed_hosts[] = strtolower( (string) wp_parse_url( $uploads['baseurl'], PHP_URL_HOST ) );
+
+		// A relative URL has no host and is same-site.
+		$host = strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) );
+
+		return ( '' === $host || in_array( $host, $allowed_hosts, true ) ) ? $url : '';
+	}
+
+	/**
+	 * Add global Icon Html
 	 * @since 1.0.0 pro
 	 * @param array Required It may be $settings or repeater_item
 	 * @param string Optional. You can add your class at icon wrap element
@@ -2197,20 +2310,21 @@ class Helper {
             }
 			
             if($data[$control_name.'_graphic_type'] == 'lottie'){   
-                if(! empty( $data[$control_name.'_lottie_animation_url'] ) ||  !empty($data[$control_name.'_source_json']['url'])) {
+                if($data[$control_name.'_source'] == 'media_file' && !empty($data[$control_name.'_source_json']['url'])){
+                    $lottie_url = self::sanitize_lottie_url( $data[$control_name.'_source_json']['url'] );
+                }else{
+                    $lottie_url = self::sanitize_lottie_url( isset( $data[$control_name.'_lottie_animation_url'] ) ? $data[$control_name.'_lottie_animation_url'] : '' );
+                }
+                if( '' !== $lottie_url ) {
                     $icon_class[] = 'eae-lottie-animation';
                     $icon_class[] = 'eae-lottie';
                     $lottie_data = [
                         'loop'    => ( $data[$control_name.'_lottie_animation_loop'] === 'yes' ) ? true : false,
                         'reverse' => ( $data[$control_name.'_lottie_animation_reverse'] === 'yes' ) ? true : false,
+                        'url'     => $lottie_url,
                     ];
-                    if($data[$control_name.'_source'] == 'media_file' && !empty($data[$control_name.'_source_json']['url'])){
-                        $lottie_data['url'] = $data[$control_name.'_source_json']['url'];
-                    }else{
-                        $lottie_data['url'] = $data[$control_name.'_lottie_animation_url'];
-                    }                      
                     $tag->set_render_attribute('panel-icon', 'data-lottie-settings', wp_json_encode( $lottie_data ));
-                }    
+                }
             }
 			// add filter to add class in icon
 			$icon_class = apply_filters('eae/eae-icon-class',$icon_class, $data, $control_name);
@@ -3089,6 +3203,48 @@ class Helper {
             return '';
         }
 		return wp_kses( $text, self::eae_allowed_html_tags(), array_merge( wp_allowed_protocols(), [ 'data' ] ) );
+	}
+
+	/**
+	 * Sanitizes rich (WYSIWYG) widget content and then runs its shortcodes.
+	 *
+	 * The stored content goes through post-level kses (plus iframes, so existing
+	 * video/map embeds keep working) before do_shortcode(), so markup typed by a
+	 * user without unfiltered_html cannot run script, while output produced by
+	 * registered shortcodes (forms, galleries, ...) is left intact.
+	 *
+	 * @param mixed $content Raw widget setting value.
+	 * @return string
+	 */
+	public static function eae_kses_content( $content ) {
+		if ( ! is_string( $content ) || '' === $content ) {
+			return '';
+		}
+
+		$allowed_html = wp_kses_allowed_html( 'post' );
+
+		$allowed_html['iframe'] = [
+			'src'             => true,
+			'width'           => true,
+			'height'          => true,
+			'title'           => true,
+			'name'            => true,
+			'class'           => true,
+			'id'              => true,
+			'style'           => true,
+			'frameborder'     => true,
+			'allow'           => true,
+			'allowfullscreen' => true,
+			'loading'         => true,
+			'referrerpolicy'  => true,
+		];
+
+		$filtered = apply_filters( 'eae/kses/content_allowed_html', $allowed_html );
+		if ( is_array( $filtered ) ) {
+			$allowed_html = $filtered;
+		}
+
+		return do_shortcode( wp_kses( $content, $allowed_html ) );
 	}
 
 	

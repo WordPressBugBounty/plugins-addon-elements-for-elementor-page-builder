@@ -115,7 +115,7 @@ abstract class Skin_Base extends Elementor_Skin_Base {
 									$contetn_type = $item['content_type'];
 								switch ( $contetn_type ) {
 									case 'plain_content':
-										echo do_shortcode( $item['plain_content'] );
+										echo Helper::eae_kses_content( $item['plain_content'] );
 										break;
 									case 'saved_section':
 										if ( empty( $item['saved_section'] ) ) {

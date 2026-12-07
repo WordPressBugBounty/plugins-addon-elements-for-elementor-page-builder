@@ -89,6 +89,13 @@ class Module {
 			$settings = $element->get_settings_for_display();
 			$link     = $settings['wrapper_link'];
 
+			// WPML: point a link to this site at the current language's page.
+			// Full resolution (true) returns the translated slug directly, avoiding a 301 redirect.
+			if ( ! empty( $link['url'] ) && has_filter( 'wpml_permalink' )
+				&& wp_parse_url( $link['url'], PHP_URL_HOST ) === wp_parse_url( home_url(), PHP_URL_HOST ) ) {
+				$link['url'] = apply_filters( 'wpml_permalink', $link['url'], apply_filters( 'wpml_current_language', null ), true );
+			}
+
 			$element->add_render_attribute(
 				'_wrapper',
 				[

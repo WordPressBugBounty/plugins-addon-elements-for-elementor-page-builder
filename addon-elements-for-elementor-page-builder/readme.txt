@@ -4,7 +4,7 @@ Tags: elementor, addons, elements, elementor addon, elementor widget, page-build
 Requires at least: 5.0
 Requires PHP: 7.4
 Tested up to: 7.1.4
-Stable tag: 1.15.1
+Stable tag: 1.15.2
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -134,6 +134,10 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 9. Addon Elements for Elementor Widgets Panel
 
 == Changelog ==
+
+= 1.15.2 =
+* Fix: Security issue fixed.
+* Fix: WPML compatibility issues fixed.
 
 = 1.15.1 =
 * Fix: Post List, Timeline and Random Image widgets no longer display the excerpt or content of password-protected posts.

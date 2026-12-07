@@ -2845,11 +2845,11 @@ class DataTable extends EAE_Widget_Base {
 							<?php
 							/* if close */
 						}
-					} elseif ( ! empty( $head_data['lottie_animation_url'] ) ) {
+					} elseif ( '' !== Helper::sanitize_lottie_url( $head_data['lottie_animation_url'] ?? '' ) ) {
 
 						$lottie_data = [
 							'id'      => 'eae-animation-' . $id,
-							'url'     => $head_data['lottie_animation_url'],
+							'url'     => Helper::sanitize_lottie_url( $head_data['lottie_animation_url'] ),
 							'loop'    => ( $head_data['lottie_animation_loop'] === 'yes' ) ? true : false,
 							'reverse' => ( $head_data['lottie_animation_reverse'] === 'yes' ) ? true : false,
 						];
@@ -3051,11 +3051,11 @@ class DataTable extends EAE_Widget_Base {
 								<img class="eae-body-image" src="<?php echo esc_url( $image ); ?>"/>
 								<?php
 							}
-						} elseif ( ! empty( $data['body_lottie_animation_url'] ) ) {
+						} elseif ( '' !== Helper::sanitize_lottie_url( $data['body_lottie_animation_url'] ?? '' ) ) {
 
 							$lottie_data = [
 								'id'      => 'eae-animation-' . $data['_id'],
-								'url'     => $data['body_lottie_animation_url'],
+								'url'     => Helper::sanitize_lottie_url( $data['body_lottie_animation_url'] ),
 								'loop'    => ( $data['body_lottie_animation_loop'] === 'yes' ) ? true : false,
 								'reverse' => ( $data['body_lottie_animation_reverse'] === 'yes' ) ? true : false,
 							];

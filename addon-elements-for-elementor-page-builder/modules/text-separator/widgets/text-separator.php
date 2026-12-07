@@ -572,7 +572,7 @@ class TextSeparator extends EAE_Widget_Base {
 			</div>
 		</div>
 		<# } #>
-		<{{{titleHtmlTag}}} {{{ view.getRenderAttributeString( 'title' ) }}} >{{{ settings.title }}}</{{{titleHtmlTag}}}>
+		<{{{titleHtmlTag}}} {{{ view.getRenderAttributeString( 'title' ) }}} >{{{ elementor.helpers.sanitize( settings.title ) }}}</{{{titleHtmlTag}}}>
 		<# if((iconHTML.rendered) && settings.icon_position == 'after') { #>
 		<div class="eae-separator-icon-wrapper">
 			<div class="eae-separator-icon-inner">

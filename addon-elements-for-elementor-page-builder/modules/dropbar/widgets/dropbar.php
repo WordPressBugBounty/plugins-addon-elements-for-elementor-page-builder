@@ -783,7 +783,7 @@ class Dropbar extends EAE_Widget_Base {
             
             switch ($settings['content_type']) {
                 case 'plain_content':
-                    echo do_shortcode($settings['plain_content']);
+                    echo Helper::eae_kses_content( $settings['plain_content'] );
                     break;
             
                 case 'saved_section':

@@ -15,6 +15,19 @@ class WPML_Compatibility {
 	private function __construct() {
 		
 		add_filter( 'wpml_elementor_widgets_to_translate', [ $this, 'wpml_widgets' ] );
+
+		// Repeater items with several link controls all use the inner field 'url'; keep their string names unique.
+		add_filter( 'wpml_pb_elementor_register_string_name_eae-floating-element', [ $this, 'unique_link_string_name' ], 10, 2 );
+		add_filter( 'wpml_pb_elementor_register_string_name_eae-image-stack', [ $this, 'unique_link_string_name' ], 10, 2 );
+		add_filter( 'wpml_pb_elementor_register_string_name_eae-team-member', [ $this, 'unique_link_string_name' ], 10, 2 );
+	}
+
+	public function unique_link_string_name( $name, $args ) {
+		if ( ! is_array( $args ) || empty( $args['key'] ) || ! isset( $args['field'] ) || 'url' !== $args['field'] ) {
+			return $name;
+		}
+
+		return $name . '-' . sanitize_key( $args['key'] );
 	}
 
 	public function wpml_widgets( $widgets ) {
@@ -28,6 +41,7 @@ class WPML_Compatibility {
 		require_once EAE_PATH . 'wpml/modules/class-wpml-eae-info-circle.php';
 		require_once EAE_PATH . 'wpml/modules/class-wpml-eae-thumbnail-slider.php';
 		require_once EAE_PATH . 'wpml/modules/class-wpml-eae-content-switcher.php';
+		require_once EAE_PATH . 'wpml/modules/class-wpml-eae-content-ticker.php';
 		require_once EAE_PATH . 'wpml/modules/class-wpml-eae-comparison-table.php';
 		require_once EAE_PATH . 'wpml/modules/comparison-table/class-wpml-eae-comparison-table-plan-one.php';
 		require_once EAE_PATH . 'wpml/modules/comparison-table/class-wpml-eae-comparison-table-plan-two.php';
@@ -64,6 +78,9 @@ class WPML_Compatibility {
 		$widgets = $this->chart( $widgets );
 		$widgets = $this->content_switcher( $widgets ); 
 		$widgets = $this->animated_link( $widgets ); 
+		$widgets = $this->image_stack( $widgets );
+		$widgets = $this->coupon_code( $widgets );
+		$widgets = $this->content_ticker( $widgets );
 		
 
 		if(Plugin::$is_pro){
@@ -119,9 +136,7 @@ class WPML_Compatibility {
 			$widgets = $this->circular_progress( $widgets );
 			$widgets = $this->devices( $widgets );
 			$widgets = $this->image_hotspot( $widgets );
-			$widgets = $this->image_stack( $widgets );
 			$widgets = $this->info_group( $widgets );
-			$widgets = $this->coupon_code( $widgets );
 			$widgets = $this->testimonial_slider( $widgets );
 			$widgets = $this->google_review( $widgets );
 			$widgets = $this->woo_category( $widgets );
@@ -267,6 +282,12 @@ class WPML_Compatibility {
 					'field'       => 'eae_heading_separator_with_text',
 					'type'        => __( 'Advance Heading : Separator Text', 'wts-eae' ),
 					'editor_type' => 'LINE',
+				],
+				'eae_heading_link' => [
+					'field'       => 'url',
+					'field_id'    => 'eae_heading_link',
+					'type'        => __( 'Advance Heading : Link', 'wts-eae' ),
+					'editor_type' => 'LINK',
 				],
 			],
 		];
@@ -425,6 +446,12 @@ class WPML_Compatibility {
 					'type'        => __( 'Advance Price Table: Badge Text '. $i , 'wts-eae' ),
 					'editor_type' => 'LINE',
 				],
+				'pt_button_url_' . $i => [
+					'field'       => 'url',
+					'field_id'    => 'pt_button_url_' . $i,
+					'type'        => __( 'Advance Price Table: Button Link '. $i , 'wts-eae' ),
+					'editor_type' => 'LINK',
+				],
 			];
 
 			$widgets['eae-advanced-price-table']['fields'] = array_merge($widgets['eae-advanced-price-table']['fields'], $fields);
@@ -455,7 +482,13 @@ class WPML_Compatibility {
 		
 		$widgets['eae-data-table'] = [
 			'conditions'        => [ 'widgetType' => 'eae-data-table' ],
-			'fields'            => [],
+			'fields'            => [
+				[
+					'field'       => 'eae_table_search_placeholder',
+					'type'        => __( 'Data Table: Search Placeholder', 'wts-eae' ),
+					'editor_type' => 'LINE',
+				],
+			],
 			'integration-class' => [
 									'\WTS_EAE\WPML_EAE_Data_Table_Header',
 									'\WTS_EAE\WPML_EAE_Data_Table_Content'
@@ -535,6 +568,12 @@ class WPML_Compatibility {
 					'type'        => __( 'Flip Box: Button Text', 'wts-eae' ),
 					'editor_type' => 'LINE',
 				],
+				'link' => [
+					'field'       => 'url',
+					'field_id'    => 'link',
+					'type'        => __( 'Flip Box: Button Link', 'wts-eae' ),
+					'editor_type' => 'LINK',
+				],
 			],
 		];
 
@@ -560,6 +599,18 @@ class WPML_Compatibility {
 					'field'       => 'separator_text',
 					'type'        => __( 'Dual Button: Separator Text', 'wts-eae' ),
 					'editor_type' => 'LINE',
+				],
+				'button1_link' => [
+					'field'       => 'url',
+					'field_id'    => 'button1_link',
+					'type'        => __( 'Dual Button: Button 1 Link', 'wts-eae' ),
+					'editor_type' => 'LINK',
+				],
+				'button2_link' => [
+					'field'       => 'url',
+					'field_id'    => 'button2_link',
+					'type'        => __( 'Dual Button: Button 2 Link', 'wts-eae' ),
+					'editor_type' => 'LINK',
 				],
 			],
 		];
@@ -762,7 +813,13 @@ class WPML_Compatibility {
 		$widgets['eae-filterableGallery'] = [
 
 			'conditions'        => [ 'widgetType' => 'eae-filterableGallery' ],
-			'fields'            => [],
+			'fields'            => [
+				[
+					'field'       => 'show_all_tab_text',
+					'type'        => __( 'Filterable Gallery: All Tab Text', 'wts-eae' ),
+					'editor_type' => 'LINE',
+				],
+			],
 			'integration-class' => '\WTS_EAE\WPML_EAE_Filterable_Gallery',
 		];
 
@@ -799,6 +856,12 @@ class WPML_Compatibility {
 					'field'       => 'action_text',
 					'type'        => __( 'Price Table: Button Text', 'wts-eae' ),
 					'editor_type' => 'LINE',
+				],
+				'link' => [
+					'field'       => 'url',
+					'field_id'    => 'link',
+					'type'        => __( 'Price Table: Button Link', 'wts-eae' ),
+					'editor_type' => 'LINK',
 				],
 			],
 			'integration-class' => '\WTS_EAE\WPML_EAE_Price_Table',
@@ -872,6 +935,11 @@ class WPML_Compatibility {
 		for($i = 0; $i<=10; $i++){
 			$fields = [
 				[
+					'field'       => 'table_title_'.$i,
+					'type'        => __( 'Comparison Table: Plan '. $i .' Title', 'wts-eae' ),
+					'editor_type' => 'LINE',
+				],
+				[
 					'field'       => 'table_price_'.$i,
 					'type'        => __( 'Comparison Table: Plan '. $i .' Price', 'wts-eae' ),
 					'editor_type' => 'LINE',
@@ -895,6 +963,12 @@ class WPML_Compatibility {
 					'field'       => 'table_ribbon_text_'.$i,
 					'type'        => __( 'Comparison Table: Plan '.$i.' Ribbon Text', 'wts-eae' ),
 					'editor_type' => 'LINE',
+				],
+				'item_link_' . $i => [
+					'field'       => 'url',
+					'field_id'    => 'item_link_' . $i,
+					'type'        => __( 'Comparison Table: Plan '. $i .' Button Link', 'wts-eae' ),
+					'editor_type' => 'LINK',
 				],
 			];
 
@@ -933,6 +1007,18 @@ class WPML_Compatibility {
 					'type'        => __( 'Call To Action: Secondary Button', 'wts-eae' ),
 					'editor_type' => 'LINE',
 				],
+				'pri_link' => [
+					'field'       => 'url',
+					'field_id'    => 'pri_link',
+					'type'        => __( 'Call To Action: Primary Button Link', 'wts-eae' ),
+					'editor_type' => 'LINK',
+				],
+				'sec_link' => [
+					'field'       => 'url',
+					'field_id'    => 'sec_link',
+					'type'        => __( 'Call To Action: Secondary Button Link', 'wts-eae' ),
+					'editor_type' => 'LINK',
+				],
 
 			],
 		];
@@ -953,6 +1039,12 @@ class WPML_Compatibility {
 					'field'       => 'cp_description',
 					'type'        => __( 'Circular Progress: Description', 'wts-eae' ),
 					'editor_type' => 'LINE',
+				],
+				'cp_title_url' => [
+					'field'       => 'url',
+					'field_id'    => 'cp_title_url',
+					'type'        => __( 'Circular Progress: Title Link', 'wts-eae' ),
+					'editor_type' => 'LINK',
 				],
 			],
 		];
@@ -1004,9 +1096,25 @@ class WPML_Compatibility {
 	private function image_stack( $widgets ){
 		$widgets['eae-image-stack'] = [
 			'conditions' => [ 'widgetType' => 'eae-image-stack' ],
-			'fields'            => [],
-			'integration-class' => '\WTS_EAE\WPML_EAE_Image_Stack',
+			'fields'     => [
+				[
+					'field'       => 'tooltip_cus',
+					'type'        => __( 'Image Stack: Tooltip', 'wts-eae' ),
+					'editor_type' => 'LINE',
+				],
+				'content_custom_link_cus' => [
+					'field'       => 'url',
+					'field_id'    => 'content_custom_link_cus',
+					'type'        => __( 'Image Stack : Link', 'wts-eae' ),
+					'editor_type' => 'LINK',
+				],
+			],
 		];
+
+		// Repeater source is added by Pro.
+		if ( Plugin::$is_pro ) {
+			$widgets['eae-image-stack']['integration-class'] = '\WTS_EAE\WPML_EAE_Image_Stack';
+		}
 
 		return $widgets;
 	}
@@ -1031,10 +1139,31 @@ class WPML_Compatibility {
 		return $widgets;
 	}
 
+	private function content_ticker( $widgets ){
+		$widgets['wts-content-ticker'] = [
+			'conditions'        => [ 'widgetType' => 'wts-content-ticker' ],
+			'fields'            => [
+				[
+					'field'       => 'text_heading',
+					'type'        => __( 'Content Ticker: Heading', 'wts-eae' ),
+					'editor_type' => 'LINE',
+				],
+			],
+			'integration-class' => '\WTS_EAE\WPML_EAE_Content_Ticker',
+		];
+
+		return $widgets;
+	}
+
 	private function coupon_code( $widgets ){
 		$widgets['eae-coupon-code'] = [
 			'conditions' => [ 'widgetType' => 'eae-coupon-code' ],
 			'fields'     => [
+				[
+					'field'       => 'sta_coupon_code',
+					'type'        => __( 'Coupon Code: Coupon Code', 'wts-eae' ),
+					'editor_type' => 'LINE',
+				],
 				[
 					'field'       => 'sta_title',
 					'type'        => __( 'Coupon Code: Button Text', 'wts-eae' ),
@@ -1046,7 +1175,7 @@ class WPML_Compatibility {
 					'editor_type' => 'LINE',
 				],
 				[
-					'field'       => 'sta_expire_date_msg',
+					'field'       => 'sta_exp_dt_msg',
 					'type'        => __( 'Coupon Code: Expire Message', 'wts-eae' ),
 					'editor_type' => 'AREA',
 				],
@@ -1065,41 +1194,61 @@ class WPML_Compatibility {
 					'type'        => __( 'Coupon Code: Visit Button', 'wts-eae' ),
 					'editor_type' => 'LINE',
 				],
-
 				[
-					'field'       => 'peel_title',
-					'type'        => __( 'Coupon Code: Button Text', 'wts-eae' ),
+					'field'       => 'peel_front_title',
+					'type'        => __( 'Coupon Code: Peel Front Title', 'wts-eae' ),
 					'editor_type' => 'LINE',
 				],
 				[
-					'field'       => 'peel_after_copy_button',
-					'type'        => __( 'Coupon Code: After Copy', 'wts-eae' ),
+					'field'       => 'peel_front_des',
+					'type'        => __( 'Coupon Code: Peel Front Description', 'wts-eae' ),
 					'editor_type' => 'LINE',
 				],
 				[
-					'field'       => 'peel_expire_date_msg',
-					'type'        => __( 'Coupon Code: Expire Message', 'wts-eae' ),
-					'editor_type' => 'AREA',
-				],
-				[
 					'field'       => 'peel_title',
-					'type'        => __( 'Coupon Code: Title', 'wts-eae' ),
+					'type'        => __( 'Coupon Code: Peel Title', 'wts-eae' ),
 					'editor_type' => 'LINE',
 				],
 				[
 					'field'       => 'peel_des',
-					'type'        => __( 'Coupon Code: Description', 'wts-eae' ),
+					'type'        => __( 'Coupon Code: Peel Description', 'wts-eae' ),
+					'editor_type' => 'LINE',
+				],
+				[
+					'field'       => 'peel_copy_button',
+					'type'        => __( 'Coupon Code: Peel Copy Button', 'wts-eae' ),
+					'editor_type' => 'LINE',
+				],
+				[
+					'field'       => 'peel_after_copy_button',
+					'type'        => __( 'Coupon Code: Peel After Copy', 'wts-eae' ),
 					'editor_type' => 'LINE',
 				],
 				[
 					'field'       => 'peel_visit_button',
-					'type'        => __( 'Coupon Code: Visit Button', 'wts-eae' ),
+					'type'        => __( 'Coupon Code: Peel Visit Button', 'wts-eae' ),
 					'editor_type' => 'LINE',
+				],
+				'sta_redirect_link' => [
+					'field'       => 'url',
+					'field_id'    => 'sta_redirect_link',
+					'type'        => __( 'Coupon Code: Redirect Link', 'wts-eae' ),
+					'editor_type' => 'LINK',
+				],
+				'pop_visit_link' => [
+					'field'       => 'url',
+					'field_id'    => 'pop_visit_link',
+					'type'        => __( 'Coupon Code: Visit Button Link', 'wts-eae' ),
+					'editor_type' => 'LINK',
+				],
+				'peel_visit_link' => [
+					'field'       => 'url',
+					'field_id'    => 'peel_visit_link',
+					'type'        => __( 'Coupon Code: Peel Visit Button Link', 'wts-eae' ),
+					'editor_type' => 'LINK',
 				],
 			],
 		];
-
-		
 
 		return $widgets;
 	}
@@ -1183,6 +1332,12 @@ class WPML_Compatibility {
 					'field'       => 'title',
 					'type'        => __( 'Animated Link : Text', 'wts-eae' ),
 					'editor_type' => 'LINE',
+				],
+				'link' => [
+					'field'       => 'url',
+					'field_id'    => 'link',
+					'type'        => __( 'Animated Link : Link', 'wts-eae' ),
+					'editor_type' => 'LINK',
 				],
 			],
 		];

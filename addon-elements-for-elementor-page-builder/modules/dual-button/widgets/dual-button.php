@@ -1033,7 +1033,7 @@ class DualButton extends EAE_Widget_Base {
 										<# } #>
 									</div>
 									<# } #>
-										<div class="eae-button-text">{{{ settings['button1_text'] }}}</div>
+										<div class="eae-button-text">{{{ elementor.helpers.sanitize( settings['button1_text'] ) }}}</div>
 							</div>
 						</a>
 
@@ -1048,7 +1048,7 @@ class DualButton extends EAE_Widget_Base {
 												<i class="{{  _.escape(settings.separator_icon) }}" aria-hidden="true"></i>
 											<# } #>
 										<# } if ( settings['separator_text'] !=='' ) { #>
-												{{{ settings['separator_text'] }}}
+												{{{ elementor.helpers.sanitize( settings['separator_text'] ) }}}
 										<# } #>
 									</span>
 								</span>
@@ -1067,7 +1067,7 @@ class DualButton extends EAE_Widget_Base {
 													<i class="{{ _.escape(settings.separator_icon) }}" aria-hidden="true"></i>
 													<# } #>
 														<# } if ( settings['separator_text'] !=='' ) { #>
-															{{{ settings['separator_text'] }}}
+															{{{ elementor.helpers.sanitize( settings['separator_text'] ) }}}
 															<# } #>
 									</span>
 								</span>
@@ -1084,7 +1084,7 @@ class DualButton extends EAE_Widget_Base {
 														<# } #>
 											</div>
 											<# } #>
-												<div class="eae-button-text">{{{ settings['button2_text'] }}}</div>
+												<div class="eae-button-text">{{{ elementor.helpers.sanitize( settings['button2_text'] ) }}}</div>
 									</div>
 								</a>
 					</div>

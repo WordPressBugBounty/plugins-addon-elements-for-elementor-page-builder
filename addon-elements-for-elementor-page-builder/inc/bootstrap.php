@@ -325,6 +325,45 @@ class Plugin {
 		update_option( 'eae_version', EAE_VERSION, false );
 	}
 
+	/**
+	 * Inline script printed right after AE's Lottie light build. Exposes it as
+	 * window.eaeLottie, so AE widgets keep using the light build even if another
+	 * plugin later replaces window.lottie (e.g. with a full build). Its loadAnimation()
+	 * only loads http(s) or relative animation paths; data:, blob:, javascript: etc.
+	 * get an inert stand-in instead. The global lottie is guarded the same way.
+	 *
+	 * @return string
+	 */
+	private function lottie_guard_script() {
+		return <<<'JS'
+(function () {
+	if ( typeof lottie === 'undefined' || typeof lottie.loadAnimation !== 'function' || lottie.eaeGuarded ) {
+		return;
+	}
+	var noop = function () {};
+	var inert = { play: noop, stop: noop, pause: noop, setDirection: noop, setSpeed: noop, goToAndStop: noop, goToAndPlay: noop, playSegments: noop, destroy: noop, resize: noop, addEventListener: noop, removeEventListener: noop };
+	var guard = function ( lib ) {
+		var load = lib.loadAnimation;
+		return function ( params ) {
+			if ( params && typeof params.path === 'string' ) {
+				var protocol = '';
+				try {
+					protocol = new URL( params.path, window.location.href ).protocol;
+				} catch ( e ) {}
+				if ( 'http:' !== protocol && 'https:' !== protocol ) {
+					return inert;
+				}
+			}
+			return load.apply( lib, arguments );
+		};
+	};
+	window.eaeLottie = { loadAnimation: guard( lottie ) };
+	lottie.loadAnimation = guard( lottie );
+	lottie.eaeGuarded = true;
+})();
+JS;
+	}
+
 	public function add_controls_hook() {
 		// `elementor/controls/controls_registered` is deprecated since Elementor 3.5.
 		if ( version_compare( ELEMENTOR_VERSION, '3.5.0', '>=' ) ) {
@@ -394,14 +433,16 @@ class Plugin {
 
 	public function eae_scripts() {
 		wp_enqueue_style( 'eae-css', EAE_URL . 'assets/css/eae' . EAE_SCRIPT_SUFFIX . '.css', [], EAE_VERSION );
-		wp_enqueue_script( 'eae-iconHelper', EAE_URL . 'assets/js/iconHelper.js', [], '1.0' );
+		wp_enqueue_script( 'eae-iconHelper', EAE_URL . 'assets/js/iconHelper.js', [], EAE_VERSION );
 		/* chart js file */
 		
 		wp_register_script( 'eae-chart', EAE_URL . 'assets/lib/chart/chart.js', [], '4.1.2', true );
 		wp_register_script( 'eae-data-table', EAE_URL . 'assets/lib/tablesorter/tablesorter.js', [], '2.31.3', true );
-		wp_register_script( 'eae-lottie', EAE_URL . 'assets/lib/lottie/lottie' . EAE_SCRIPT_SUFFIX . '.js', [], '5.6.8', true );
+		// Light build: no expressions engine, so animation JSON can't run code via eval().
+		wp_register_script( 'eae-lottie', EAE_URL . 'assets/lib/lottie/lottie_light' . EAE_SCRIPT_SUFFIX . '.js', [], '5.13.0', true );
+		wp_add_inline_script( 'eae-lottie', $this->lottie_guard_script() );
 		/* animated text css and js file*/
-		wp_register_script( 'animated-main', EAE_URL . 'assets/js/animated-main' . EAE_SCRIPT_SUFFIX . '.js', [ 'jquery' ], '1.0', true );
+		wp_register_script( 'animated-main', EAE_URL . 'assets/js/animated-main' . EAE_SCRIPT_SUFFIX . '.js', [ 'jquery' ], EAE_VERSION, true );
 		//  peel js 
 		wp_register_script( 'eae-peel', EAE_URL . 'assets/lib/peel/peel.js', [], '1.0.0', true );
 		wp_enqueue_style( 'eae-peel-css', EAE_URL . 'assets/lib/peel/peel.css', [], EAE_VERSION );
@@ -451,6 +492,31 @@ class Plugin {
 		wp_register_script( 'vegas', EAE_URL . 'assets/lib/vegas/vegas' . EAE_SCRIPT_SUFFIX . '.js', [ 'jquery' ], '2.4.0', true );
 		wp_register_script( 'wts-magnific', EAE_URL . 'assets/lib/magnific' . EAE_SCRIPT_SUFFIX . '.js', [ 'jquery' ], '1.1.0', true );
 		wp_register_script( 'wts-isotope', EAE_URL . 'assets/lib/isotope/isotope.pkgd' . EAE_SCRIPT_SUFFIX . '.js', [ 'jquery' ], '3.0.6', true );
+		/*
+		 * Isotope starts itself on any [data-isotope] element on the page and checks string
+		 * filters with jQuery( elem ).is( filter ), which builds HTML from a string such as
+		 * "<img src=x onerror=...>". A real filter is a CSS selector ("*", ".category") and never
+		 * contains "<", so such a filter now matches nothing. This runs right after Isotope loads,
+		 * before its page scan, and does not change the library file.
+		 */
+		wp_add_inline_script(
+			'wts-isotope',
+			'(function () {
+				if ( ! window.Isotope || ! Isotope.prototype || "function" !== typeof Isotope.prototype._getFilterTest ) {
+					return;
+				}
+				var eaeGetFilterTest = Isotope.prototype._getFilterTest;
+				Isotope.prototype._getFilterTest = function ( filter ) {
+					if ( "string" === typeof filter && -1 !== filter.indexOf( "<" ) ) {
+						return function () {
+							return false;
+						};
+					}
+					return eaeGetFilterTest.call( this, filter );
+				};
+			})();',
+			'after'
+		);
 		wp_register_script( 'wts-tilt', EAE_URL . 'assets/lib/tilt/tilt.jquery' . EAE_SCRIPT_SUFFIX . '.js', [ 'jquery' ], '1.0', true );
 		if ( is_plugin_active( 'elementor/elementor.php' ) ) {
 			wp_register_style(
@@ -491,8 +557,8 @@ class Plugin {
 	}
 
 	public function eae_editor_enqueue_scripts() {
-		wp_enqueue_script( 'eae-editor-js', EAE_URL . 'assets/js/editor.js', [ 'jquery' ], '1.0', true );
-		wp_enqueue_script( 'eae-iconHelper', EAE_URL . 'assets/js/iconHelper.js', [], '1.0' );
+		wp_enqueue_script( 'eae-editor-js', EAE_URL . 'assets/js/editor.js', [ 'jquery' ], EAE_VERSION, true );
+		wp_enqueue_script( 'eae-iconHelper', EAE_URL . 'assets/js/iconHelper.js', [], EAE_VERSION );
 		wp_enqueue_script( 'eae-swiperDataHelper', EAE_URL . 'assets/js/swiperDataHelper.js', [], '1.0');
 		wp_enqueue_style( 'eae-icons', EAE_URL . 'assets/lib/eae-icons/style.css', [], '1.0', '' );
 		wp_enqueue_style( 'eae-editor-css', EAE_URL . 'assets/css/editor.css', [], '1.0', '' );

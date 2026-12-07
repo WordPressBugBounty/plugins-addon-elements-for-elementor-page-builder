@@ -33,11 +33,17 @@ jQuery(document).on('elementor/render/animation-text',function(e){
 			var word = jQuery(this),
 				letters = word.text().split(''),
 				selected = word.hasClass('is-visible');
-			for (i in letters) {
-				letters[i] = (selected) ? '<i class="in">' + letters[i] + '</i>': '<i>' + letters[i] + '</i>';
+			// Build each letter as a text node so decoded text is never parsed as HTML.
+			word.empty();
+			for (var k = 0; k < letters.length; k++) {
+				var letter = document.createElement('i');
+				if (selected) {
+					letter.className = 'in';
+				}
+				letter.appendChild(document.createTextNode(letters[k]));
+				this.appendChild(letter);
 			}
-			var newLetters = letters.join('');
-			word.html(newLetters).css('opacity', 1);
+			word.css('opacity', 1);
 		});
 	}
 

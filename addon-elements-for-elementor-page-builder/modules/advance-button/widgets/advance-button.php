@@ -3,6 +3,7 @@
 namespace WTS_EAE\Modules\AdvanceButton\Widgets;
 
 use WTS_EAE\Base\EAE_Widget_Base;
+use WTS_EAE\Classes\Helper;
 use Elementor\Controls_Manager;
 use Elementor\Icons_Manager;
 use Elementor\Group_Control_Typography;
@@ -883,7 +884,7 @@ protected function render()
                 if(!empty($settings['title'])) { 
 			      ?>
 				  <span <?php $this->print_render_attribute_string('title'); ?> >
-					<?php $this->print_unescaped_setting('title');  ?>
+					<?php echo Helper::eae_wp_kses( $settings['title'] ); ?>
 				  </span> 				
 				  
 				<?php } ?>
@@ -896,7 +897,7 @@ protected function render()
                  <?php 
                     if(!empty($settings['description'])){ ?>
 					    <?php
-						    $this->print_unescaped_setting( 'description' );?>
+						    echo Helper::eae_wp_kses( $settings['description'] ); ?>
 						<?php } ?>
             </span>
         </a>

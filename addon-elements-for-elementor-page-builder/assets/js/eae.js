@@ -1,3 +1,9 @@
+// Elementor element IDs and EAE slider IDs contain only letters and numbers.
+// Anything else (e.g. forged markup) must never be built into a selector passed to Swiper.
+var eaeValidId = function (id) {
+  return /^[a-z0-9]+$/i.test(String(id));
+};
+
 jQuery(window).on("elementor/frontend/init", function () {
   elementorFrontend.hooks.addAction(
     "frontend/element_ready/wts-gmap.default",
@@ -565,13 +571,14 @@ var popupInstance = [];
       : `<svg class="eae-close" style="-webkit-mask: url(${closeBtn}); mask: url(${closeBtn}); -webkit-mask-size: cover; mask-size: cover; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat;"></svg>`;
 
     // Popup container setup
-    const $popupContainer = $scope.find('.eae-popup-container');
+    // Use only this widget's own container and content (not a nested Modal Popup's).
+    const $popupContainer = $scope.find('.eae-popup-container').first();
     let popupId = $popupContainer.attr('id');
   
     // Store original popup content if not already stored
     if (!popupInstance[popupId]) {
-      popupInstance[popupId] = $popupContainer.find('.eae-popup-content').clone(true);
-      $popupContainer.find('.eae-popup-content').empty();
+      popupInstance[popupId] = $popupContainer.children('.eae-popup-content').clone(true);
+      $popupContainer.children('.eae-popup-content').empty();
     }
   
     // Popup link click handler
@@ -582,7 +589,7 @@ var popupInstance = [];
       const $popupArr = $('.eae-popup-container.eae-popup-' + popupId);
   
       $popupArr.each(function () {
-        $(this).find('.eae-popup-content').replaceWith(popupInstance[popupId].clone(true));
+        $(this).children('.eae-popup-content').replaceWith(popupInstance[popupId].clone(true));
       });
     });
   
@@ -636,8 +643,8 @@ var popupInstance = [];
           $wrapper.trigger('after.load.forminator');
         },
         afterClose: function () {
-          const $popup = $scope.find('.eae-popup-container');
-          $popup.find('.eae-popup-content').empty();
+          const $popup = $scope.find('.eae-popup-container').first();
+          $popup.children('.eae-popup-content').empty();
         },
       },
     });
@@ -679,6 +686,9 @@ var popupInstance = [];
       if ($scope.find(".eae-layout-carousel").length) {
         outer_wrapper = $scope.find(".eae-swiper-outer-wrapper");
         wid = $scope.data("id");
+        if (!eaeValidId(wid)) {
+          return;
+        }
         wclass = ".elementor-element-" + wid;
         var direction = outer_wrapper.data("direction");
         var speed = outer_wrapper.data("speed");
@@ -3139,6 +3149,9 @@ var popupInstance = [];
     let EAEThumbGallery = function ($scope, $) {
       swiper_outer_wrapper = $scope.find(".eae-swiper-outer-wrapper");
       wid = $scope.data("id");
+      if (!eaeValidId(wid)) {
+        return;
+      }
       wClass = ".elementor-element-" + wid;
 		  thumb_outer_wrapper = $scope.find(".eae-gallery-thumbs");
 		  let sswiper;
@@ -3412,7 +3425,7 @@ var popupInstance = [];
       lottie_class.each(function () {
         let lottie_data = $(this).data("lottie-settings");
 
-        let eae_animation = lottie.loadAnimation({
+        let eae_animation = eaeLottie.loadAnimation({
           container: document.getElementById(lottie_data.id),
           path: lottie_data.url,
           renderer: "svg",
@@ -3462,6 +3475,9 @@ var popupInstance = [];
     const EAEAnythingCarousel = function($scope, $){
       const outer_wrapper =  $scope.find('.eae-swiper-outer-wrapper');
         const wid = $scope.data('id');
+        if (!eaeValidId(wid)) {
+          return;
+        }
         const swiper_settings = outer_wrapper.data('swiper-settings'); 
         swiperBase(swiper_settings, wid, $scope, outer_wrapper);
     }
@@ -3505,6 +3521,9 @@ var popupInstance = [];
     }
 
     const swiperBase = function(data, wid, scope = null, outer_wrapper){
+      if (!eaeValidId(wid)) {
+        return;
+      }
       let $thumb_obj = {};
       let swiper = [];
       let swiperContainer = '.elementor-element-' + wid + ' .eae-swiper-container';
@@ -3518,6 +3537,9 @@ var popupInstance = [];
       if (scope !== null) {
           wid = scope.data('id');
           const slideId = scope.find('.swiper-container').data('eae-slider-id');
+          if (!eaeValidId(wid) || !eaeValidId(slideId)) {
+            return;
+          }
           swiperContainer = wclass + ' .eae-swiper-container[data-eae-slider-id="' + slideId + '"]';
       }
       let show_thumbnail = outer_wrapper.data('show-thumbnail');
@@ -3916,7 +3938,7 @@ var ModuleHandler = elementorModules.frontend.handlers.Base,
                         let isLottiePanle = data.querySelector('.eae-lottie');
                         if (isLottiePanle != null) {
                             let lottie_data = JSON.parse(isLottiePanle.getAttribute('data-lottie-settings'));
-                            let eae_animation = lottie.loadAnimation({
+                            let eae_animation = eaeLottie.loadAnimation({
                                 container: isLottiePanle,
                                 path: lottie_data.url,
                                 renderer: "svg",
@@ -4300,7 +4322,7 @@ var ModuleHandler = elementorModules.frontend.handlers.Base,
 
                   lottiePanels.forEach((lottiePanel) => {
                       let lottieData = JSON.parse(lottiePanel.getAttribute('data-lottie-settings'));
-                      let eaeAnimation = lottie.loadAnimation({
+                      let eaeAnimation = eaeLottie.loadAnimation({
                           container: lottiePanel,
                           path: lottieData.url,
                           renderer: "svg",
@@ -4500,7 +4522,7 @@ var ModuleHandler = elementorModules.frontend.handlers.Base,
 
               if (isLottiePanle != null) {
                 let lottie_data = JSON.parse(isLottiePanle.getAttribute('data-lottie-settings'));
-                let eae_animation = lottie.loadAnimation({
+                let eae_animation = eaeLottie.loadAnimation({
                   container: isLottiePanle,
                   path: lottie_data.url,
                   renderer: "svg",

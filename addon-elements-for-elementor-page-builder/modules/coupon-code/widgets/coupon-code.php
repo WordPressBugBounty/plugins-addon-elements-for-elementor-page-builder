@@ -2915,6 +2915,12 @@ class CouponCode extends EAE_Widget_Base {
                 if ( ! $coupon ) {
                     return;
                 }
+                $coupon = get_post( absint( $coupon_id ) );
+                // Only published coupons, or ones the current user can edit, may be shown.
+                if ( ! $coupon || 'shop_coupon' !== $coupon->post_type
+                    || ( 'publish' !== $coupon->post_status && ! current_user_can( 'edit_post', $coupon->ID ) ) ) {
+                    return;
+                }
                 $coupon_object = new WC_Coupon($coupon->ID);
                 $coupon_code = $coupon_object->get_code();
                 if($coupon_object->get_date_expires() != null){

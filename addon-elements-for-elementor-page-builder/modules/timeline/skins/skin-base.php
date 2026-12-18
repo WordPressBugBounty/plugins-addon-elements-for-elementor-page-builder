@@ -1548,14 +1548,15 @@ abstract class Skin_Base extends Elementor_Skin_Base {
 	public function render_title( $settings, $widget_base ) {
 		global $post;
 		$title_html = '';
-		$post_title = $post->post_title;
+		// Encode [ ] so a shortcode in a listed post's title can't run on this page.
+		$post_title = Helper::eae_encode_shortcode_brackets( $post->post_title );
 		if ( $settings['show_title'] === 'yes' ) {
 
 			if ( $settings['enable_title_link'] === 'yes' ) {
 				if ( $settings['title_new_tab'] === 'yes' ) {
 					$widget_base->parent->add_render_attribute( 'link-attr', 'target', '_blank' );
 				}
-				$title_html = '<a class="eae-tl-item-title"' . $widget_base->parent->get_render_attribute_string( 'link-attr' ) . ' href="' . get_permalink( $post->ID ) . '" title="' . get_the_title( $post->ID ) . '"
+				$title_html = '<a class="eae-tl-item-title"' . $widget_base->parent->get_render_attribute_string( 'link-attr' ) . ' href="' . esc_url( get_permalink( $post->ID ) ) . '" title="' . Helper::eae_encode_shortcode_brackets( esc_attr( get_the_title( $post->ID ) ) ) . '"
 			>';
 			}
 
@@ -1582,11 +1583,10 @@ abstract class Skin_Base extends Elementor_Skin_Base {
 		$post_excerpt = $post->post_excerpt;
 		$post_content = $post->post_content;
 		if ( $settings['enable_excerpt'] === 'yes' ) {
-			if ( $post_excerpt === '' ) {
-				echo '<p>' . wp_trim_words( $post_content, $settings['excerpt_size'], '...' ) . '</p>';
-			} else {
-				echo '<p>' . wp_trim_words( $post_excerpt, $settings['excerpt_size'], '...' ) . '</p>';
-			}
+			$text = ( $post_excerpt === '' ) ? $post_content : $post_excerpt;
+			// Remove shortcodes like core excerpts do, then encode any [ ] left so nothing can run as a shortcode.
+			$text = wp_trim_words( strip_shortcodes( $text ), $settings['excerpt_size'], '...' );
+			echo '<p>' . Helper::eae_encode_shortcode_brackets( esc_html( $text ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped with esc_html.
 		}
 	}
 

@@ -686,6 +686,9 @@ class PostList extends EAE_Widget_Base {
 		$helper    = new Helper();
 		$settings  = $this->get_settings();
 		$post_args = $helper->eae_get_post_settings( $settings );
+		if ( false === $post_args ) {
+			return;
+		}
 
 		$posts = $helper->eae_get_post_data( $post_args );
 		?>
@@ -701,13 +704,13 @@ class PostList extends EAE_Widget_Base {
 							?>
 								<li>
 							<?php if ( $settings['show_title'] && ( $settings['title_on_top'] === 'top' ) ) { ?>
-										<h3 class="eae-pl-title"><a href="<?php echo esc_url(get_permalink()); ?>" title="<?php echo esc_attr( get_the_title() ); ?>"><?php echo esc_html( get_the_title() ); ?></a></h3>
+										<h3 class="eae-pl-title"><a href="<?php echo esc_url(get_permalink()); ?>" title="<?php echo Helper::eae_encode_shortcode_brackets( esc_attr( get_the_title() ) ); ?>"><?php echo Helper::eae_encode_shortcode_brackets( esc_html( get_the_title() ) ); ?></a></h3>
 									<?php } ?>
 							<?php 
 								//phpcs:ignore WordPress.PHP.StrictComparisons.LooseComparison
 								if ( $settings['show_image'] == 1 ) { ?>
 									<div class="eae-pl-image-wrapper">
-										<a href="<?php echo esc_url(get_permalink()); ?>" title="<?php echo esc_attr( get_the_title() ); ?>">
+										<a href="<?php echo esc_url(get_permalink()); ?>" title="<?php echo Helper::eae_encode_shortcode_brackets( esc_attr( get_the_title() ) ); ?>">
 											<?php the_post_thumbnail( $settings['image_size'] ); ?>
 										</a>
 									</div>
@@ -715,7 +718,7 @@ class PostList extends EAE_Widget_Base {
 									<div class="eae-pl-content-box-wrapper">
 
 									<?php if ( $settings['show_title'] && ( $settings['title_on_top'] !== 'top' ) ) { ?>
-										<h3 class="eae-pl-title"><a href="<?php echo esc_url( get_permalink() ); ?>" title="<?php echo esc_attr( get_the_title() ); ?>"><?php echo esc_html( get_the_title() ); ?></a></h3>
+										<h3 class="eae-pl-title"><a href="<?php echo esc_url( get_permalink() ); ?>" title="<?php echo Helper::eae_encode_shortcode_brackets( esc_attr( get_the_title() ) ); ?>"><?php echo Helper::eae_encode_shortcode_brackets( esc_html( get_the_title() ) ); ?></a></h3>
 									<?php } ?>
 
 									<?php if ( $settings['show_excrept'] ) { ?>
@@ -726,7 +729,7 @@ class PostList extends EAE_Widget_Base {
 
 									<?php if ( $settings['show_read_more'] ) { ?>
 										<div class="eae-pl-readmore">
-											<a href="<?php echo esc_url(get_permalink()); ?>" title="<?php echo esc_attr( get_the_title() ); ?>"><?php echo Helper::eae_wp_kses($settings['read_more_text']); ?></a>
+											<a href="<?php echo esc_url(get_permalink()); ?>" title="<?php echo Helper::eae_encode_shortcode_brackets( esc_attr( get_the_title() ) ); ?>"><?php echo Helper::eae_wp_kses($settings['read_more_text']); ?></a>
 										</div>
 									<?php } ?>
 									</div>

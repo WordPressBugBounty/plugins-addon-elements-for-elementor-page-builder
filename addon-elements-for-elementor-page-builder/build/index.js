@@ -867,7 +867,8 @@
 
 "use strict";
 /* harmony export */ __webpack_require__.d(__webpack_exports__, {
-/* harmony export */   Y: () => (/* binding */ SwiperBase)
+/* harmony export */   YR: () => (/* binding */ SwiperBase),
+/* harmony export */   f3: () => (/* binding */ eaePlayVideoTemplate)
 /* harmony export */ });
 /* unused harmony export isEditMode */
 
@@ -879,6 +880,23 @@ const isEditMode = () => {
 // Elementor element IDs and EAE slider IDs contain only letters and numbers.
 // Anything else (e.g. forged markup) must never be built into a selector passed to Swiper.
 const eaeValidId = (id) => /^[a-z0-9]+$/i.test(String(id));
+
+// Video Gallery: play the player PHP printed inside <template class="eae-video-template">
+// (like Elementor's Video widget). Only clone it; never build the player from data-*
+// attributes, which forged markup could also carry.
+const eaePlayVideoTemplate = (element) => {
+    const template = element.querySelector(':scope > template.eae-video-template');
+    if (!template || !template.content.firstElementChild) {
+        return;
+    }
+    const player = template.content.firstElementChild.cloneNode(true);
+    element.classList.remove('eae-vg-image-overlay');
+    element.innerHTML = '';
+    if ('VIDEO' === player.tagName) {
+        player.setAttribute('autoplay', 'autoplay');
+    }
+    element.append(player);
+};
 
 class SwiperBase{
 
@@ -1066,36 +1084,7 @@ class SwiperBase{
                     if(parentDiv !== null){
                         let videoWrapper = element.querySelector('.eae-vg-element');	
                         videoWrapper.addEventListener('click', function(e){
-							let element = videoWrapper
-                            element.classList.remove('eae-vg-image-overlay');
-							let video_type = element.getAttribute('data-video-url');
-							let video_t = element.getAttribute('data-video-type');
-							if(video_t != 'hosted'){
-								let url = element.getAttribute('data-video-url');
-								element.innerHTML = '';
-								var iframe = document.createElement('iframe');
-								iframe.classList.add('eae-vg-video-iframe');
-								iframe.setAttribute('src', url);
-								iframe.setAttribute('frameborder', '0');
-								iframe.setAttribute('allowfullscreen', '1');
-								iframe.setAttribute('allow', 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture');
-								element.append(iframe);
-							}else{
-								if(element.querySelector('.eae-hosted-video') == null){
-								let videoHtml = element.getAttribute('data-hosted-html');
-									element.innerHTML = '';
-									let hostedVideoHtml = JSON.parse(videoHtml);
-									element.innerHTML += hostedVideoHtml;
-									let hostedVideo = element.querySelector('video');
-									hostedVideo.setAttribute('autoplay', 'autoplay');
-									if(element.hasAttribute('data-video-downaload')){
-										hostedVideo.setAttribute('controlslist', 'nodownload');
-									}
-									if(element.hasAttribute('data-controls')){
-										hostedVideo.setAttribute('controls', '');
-									}   
-								}    
-							}
+							eaePlayVideoTemplate(videoWrapper);
                         });
                     }
 					
@@ -2134,53 +2123,26 @@ class SwiperBase{
         }
 
         function labnolIframe(ele, demo = 'null') {
-            let videoType = ele.getAttribute('data-video-type');
-            let videoPlayerEle = ele.querySelector('.eae-device-video-play');        
-            let src = '';
-            let videoHtml = '';
-            let textIconWrapper = element.querySelector('.device-text'); 
+            let videoPlayerEle = ele.querySelector('.eae-device-video-play');
+            // The player is rendered by PHP inside a <template> (like Elementor's Video widget).
+            // Only clone it; never build the player from data-* attributes.
+            let template = videoPlayerEle ? videoPlayerEle.querySelector('template.eae-video-template') : null;
+            if(!template || !template.content.firstElementChild){
+                return;
+            }
+            let player = template.content.firstElementChild.cloneNode(true);
+            let textIconWrapper = element.querySelector('.device-text');
             textIconWrapper.style.visibility =  "hidden";
 
-            if(videoType != 'hosted'){
-                src = videoPlayerEle.getAttribute('data-src');
+            videoPlayerEle.innerHTML = '';
+            if('VIDEO' === player.tagName){
+                player.setAttribute('autoplay', 'autoplay');
+                player.style.width = '100%';
+                player.style.height = '100%';
+            }else if(!ele.classList.contains('.eae-sticky-apply') && ele.querySelector('.eae-video-display-details') != null){
+                ele.querySelector('.eae-video-display-details').style.display = 'none';
             }
-
-            if(videoType == 'hosted'){
-                videoHtml = ele.getAttribute('data-hosted-html');
-            }
-
-            if(videoType != 'hosted'){
-                var iframe = document.createElement('iframe');
-                    // iframe add class custom
-                    iframe.classList.add('eae-video-iframe');
-                    iframe.setAttribute('src', src);
-                    iframe.setAttribute('frameborder', '0');
-                    iframe.setAttribute('allowfullscreen', '1');
-                    iframe.setAttribute('allow', 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture');
-                    videoPlayerEle.innerHTML = '';
-                    if(!ele.classList.contains('.eae-sticky-apply') && ele.querySelector('.eae-video-display-details') != null){
-                        ele.querySelector('.eae-video-display-details').style.display = 'none';
-                    }
-                    videoPlayerEle.append(iframe);
-            }else{
-                if(videoType == 'hosted'){
-                    if(videoPlayerEle.querySelector('.eae-hosted-video') == null){
-
-                     
-
-                        videoPlayerEle.innerHTML = '';
-                        let hostedVideoHtml = JSON.parse(videoHtml);
-                        videoPlayerEle.innerHTML += hostedVideoHtml;
-                        let hostedVideo = videoPlayerEle.querySelector('video');
-                        hostedVideo.setAttribute('autoplay', 'autoplay');
-
-                        //hostedVideoIframe.style.margin = '0px';
-                        videoPlayerEle.querySelector('video').style.width = '100%';
-                        videoPlayerEle.querySelector('video').style.height = '100%';
-                    }
-                 
-                }
-            }
+            videoPlayerEle.append(player);
 
         }
 	}
@@ -2582,7 +2544,7 @@ class SwiperBase{
                     if(wrapper.classList.contains('eae-rw-swiper')){
                         const outer_wrapper = scope.find('.eae-swiper-outer-wrapper');
                         const swiper_settings = outer_wrapper.data('swiper-settings');
-                        new _base__WEBPACK_IMPORTED_MODULE_0__/* .SwiperBase */ .Y(swiper_settings, eid, scope);
+                        new _base__WEBPACK_IMPORTED_MODULE_0__/* .SwiperBase */ .YR(swiper_settings, eid, scope);
                     }
     
                     that.getLottie(wrapper);
@@ -3371,21 +3333,29 @@ class SwiperBase{
 				const widget_id = this.$element.data('id');
 				const { swiper_wrapper } = this.getDefaultElements();
 				const swiper_settings = swiper_wrapper.data('swiper-settings');
-				new _base__WEBPACK_IMPORTED_MODULE_0__/* .SwiperBase */ .Y(swiper_settings, widget_id);
+				new _base__WEBPACK_IMPORTED_MODULE_0__/* .SwiperBase */ .YR(swiper_settings, widget_id);
 
 			},
 			runLightbox: function runLightbox() {
 				const { container } = this.getDefaultElements();
 				if (!container.hasClass('lightbox')) return;
 
-				var options = {
-					selector: '.eae-insta-post-link'
-				};
+				const collection = container[0];
+				// Settings and slides come only from the JSON PHP printed in
+				// <template class="eae-lightbox-data">, and lightGallery runs in dynamic mode,
+				// so it never reads slide data or settings from page attributes.
+				const lightboxTemplate = collection.querySelector(':scope > template.eae-lightbox-data');
+				if (!lightboxTemplate) return;
+				let lightboxData = null;
+				try {
+					lightboxData = JSON.parse(lightboxTemplate.content.textContent);
+				} catch (e) {
+					return;
+				}
+				if (!lightboxData || !Array.isArray(lightboxData.items) || !lightboxData.items.length) return;
+				const lgSettings = (lightboxData.settings && 'object' === typeof lightboxData.settings) ? lightboxData.settings : {};
 
-				const widget_id = this.$element.data('id');
-				var collection = document.getElementById('insta-grid-' + widget_id);
-				var lgSettings = JSON.parse(container.attr('data-lg-settings'));
-				options = { ...options, ...lgSettings };
+				var options = { ...lgSettings, dynamic: true, dynamicEl: lightboxData.items };
 
 				var plugins = {
 					plugins: [
@@ -3400,7 +3370,16 @@ class SwiperBase{
 				};
 
 				options = { ...options, ...plugins };
-				lightGallery(collection, options);
+				const gallery = lightGallery(collection, options);
+				// Delegated, so carousel loop copies of a post open it too.
+				collection.addEventListener('click', function (e) {
+					const link = e.target.closest('.eae-insta-post-link');
+					if (!link || !collection.contains(link)) return;
+					const index = parseInt(link.getAttribute('data-lg-index'), 10);
+					if (Number.isInteger(index) && index >= 0 && index < lightboxData.items.length) {
+						gallery.openGallery(index);
+					}
+				});
 			}
 		});
 
@@ -3929,7 +3908,7 @@ class SwiperBase{
             const wid = $scope.data('id');
             const outer_wrapper = $scope.find('.eae-tm-swiper-container');
 			const swiper_settings = outer_wrapper.data('swiper-settings');
-            new _base__WEBPACK_IMPORTED_MODULE_0__/* .SwiperBase */ .Y( swiper_settings, wid, $scope );
+            new _base__WEBPACK_IMPORTED_MODULE_0__/* .SwiperBase */ .YR( swiper_settings, wid, $scope );
 
         }
     }
@@ -3986,7 +3965,7 @@ class SwiperBase{
                     if(wrapper.classList.contains('eae-testimonial-slider')){
                         const outer_wrapper = scope.find('.eae-swiper-outer-wrapper');
                         const swiper_settings = outer_wrapper.data('swiper-settings');
-                        new _base__WEBPACK_IMPORTED_MODULE_0__/* .SwiperBase */ .Y(swiper_settings, eid, scope);
+                        new _base__WEBPACK_IMPORTED_MODULE_0__/* .SwiperBase */ .YR(swiper_settings, eid, scope);
                     }  
                     window.addEventListener("resize", function(){
                         const currentWindowWidth = this.window.innerWidth;
@@ -4228,6 +4207,22 @@ class SwiperBase{
             }
     
             if(is_lightbox == 'yes'){
+                // Slides come only from the JSON PHP printed in <template class="eae-lightbox-data">,
+                // and lightGallery runs in dynamic mode, so it never reads slide data
+                // (data-src, data-sub-html, data-iframe, ...) from page attributes.
+                const lightboxTemplate = wrapper.querySelector('.eae-video-wrappper template.eae-lightbox-data');
+                if(!lightboxTemplate){
+                    return;
+                }
+                let lightboxData = null;
+                try {
+                    lightboxData = JSON.parse(lightboxTemplate.content.textContent);
+                } catch (e) {
+                    return;
+                }
+                if(!lightboxData || !Array.isArray(lightboxData.items) || !lightboxData.items.length){
+                    return;
+                }
                 let galleryId = wrapper.querySelector('.eae-video-wrappper').getAttribute('data-gallery-id');
                 if(galleryId == null || galleryId == ''){
                     galleryId = '1';
@@ -4249,7 +4244,8 @@ class SwiperBase{
                 // }
                 
                 let videoObject = {
-                    'selector': '.eae-video-play',
+                    'dynamic': true,
+                    'dynamicEl': lightboxData.items,
                     'download': false,
                     'counter' : false,
                     'galleryId' : galleryId,
@@ -4261,13 +4257,17 @@ class SwiperBase{
                     },
                 }
                 let youtubeParams = {};
-                if(videoType != 'hosted'){
-                    videoObject[`${videoType}PlayerParams`] = JSON.parse(wrapper.querySelector('.eae-video-wrappper').getAttribute('data-params'));    
-                }else{
-                    videoObject['videojsOptions'] = JSON.parse(wrapper.querySelector('.eae-video-wrappper').getAttribute('data-params'))
+                const lightboxParams = (lightboxData.params && 'object' === typeof lightboxData.params) ? lightboxData.params : {};
+                if('hosted' === lightboxData.type){
+                    videoObject['videojsOptions'] = lightboxParams;
+                }else if(['youtube', 'vimeo', 'wistia'].includes(lightboxData.type)){
+                    videoObject[`${lightboxData.type}PlayerParams`] = lightboxParams;
                 }
                 if(!elementorFrontend.isEditMode()){
-                    lightGallery(wrapper,videoObject);
+                    const gallery = lightGallery(wrapper, videoObject);
+                    wrapper.querySelector('.eae-video-play').addEventListener('click', function(){
+                        gallery.openGallery(0);
+                    });
                 }
                 // videoObject = { ...videoObject, ...youtubeParams };
                 
@@ -4298,62 +4298,26 @@ class SwiperBase{
     }
 
     function labnolIframe(ele) {
-        let videoType = ele.getAttribute('data-video-type');
-        let videoPlayerEle = ele.querySelector('.eae-video-play');        
-        let src = '';
-        let videoHtml = '';
-        //let thumImage = videoPlayerEle.querySelector('img , video');
-        if(videoType != 'hosted'){
-            src = videoPlayerEle.getAttribute('data-src');
+        let videoPlayerEle = ele.querySelector('.eae-video-play');
+        // The player is rendered by PHP inside a <template> (like Elementor's Video widget).
+        // Only clone it; never build the player from data-* attributes.
+        let template = videoPlayerEle ? videoPlayerEle.querySelector('template.eae-video-template') : null;
+        if(!template || !template.content.firstElementChild){
+            return;
         }
-        if(videoType == 'hosted'){
-            videoHtml = ele.getAttribute('data-hosted-html');
-        }
-        
-        let isIframe = ele.querySelector('iframe');
-        if(videoType != 'hosted'){
-            var iframe = document.createElement('iframe');
-                // iframe add class custom
-                iframe.classList.add('eae-video-iframe');
-                iframe.setAttribute('src', src);
-                iframe.setAttribute('frameborder', '0');
-                iframe.setAttribute('allowfullscreen', '1');
-                iframe.setAttribute('allow', 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture');
-                videoPlayerEle.innerHTML = '';
-                if(!ele.classList.contains('.eae-sticky-apply') && ele.querySelector('.eae-video-display-details') != null){
-                    ele.querySelector('.eae-video-display-details').style.display = 'none';
-                }
-                videoPlayerEle.append(iframe);
-        }else{
-            if(videoType == 'hosted'){
-                if(videoPlayerEle.querySelector('.eae-hosted-video') == null){
-                    videoPlayerEle.innerHTML = '';
-                    let hostedVideoHtml = JSON.parse(videoHtml);
-                    videoPlayerEle.innerHTML += hostedVideoHtml;
-                    let hostedVideo = videoPlayerEle.querySelector('video');
-                    hostedVideo.setAttribute('autoplay', 'autoplay');
-                    if(videoPlayerEle.hasAttribute('data-video-downaload')){
-                        hostedVideo.setAttribute('controlslist', 'nodownload');
-                    }
-                    if(videoPlayerEle.hasAttribute('data-controls')){
-                        hostedVideo.setAttribute('controls', '');
-                    }
-                    //hostedVideoIframe.style.margin = '0px';
-                    videoPlayerEle.querySelector('video').style.width = '100%';
-                    videoPlayerEle.querySelector('video').style.height = '100%';
-                }
-                // else{
-                //     //if video is play do pause and vice versa
-                //     let hostedVideo = videoPlayerEle.querySelector('video');
-                //     if(hostedVideo.paused){
-                //         hostedVideo.play();
-                //     }else{
-                //         hostedVideo.pause();
-                //     }
-                // }
+        let player = template.content.firstElementChild.cloneNode(true);
+        videoPlayerEle.innerHTML = '';
+        if('VIDEO' === player.tagName){
+            player.setAttribute('autoplay', 'autoplay');
+            if(videoPlayerEle.hasAttribute('data-video-downaload')){
+                player.setAttribute('controlslist', 'nodownload');
             }
+            player.style.width = '100%';
+            player.style.height = '100%';
+        }else if(!ele.classList.contains('.eae-sticky-apply') && ele.querySelector('.eae-video-display-details') != null){
+            ele.querySelector('.eae-video-display-details').style.display = 'none';
         }
-            
+        videoPlayerEle.append(player);
     }
 
 	$(window).on('elementor/frontend/init', function () {
@@ -4554,25 +4518,45 @@ class SwiperBase{
             }
 
             if (!elementorFrontend.isEditMode() && element.classList.contains('lightbox')) {
-                var options = {
-                    selector: '.eae-vg-element'
-                };
-                var lgSettings = JSON.parse(element.getAttribute('data-lg-settings'));
-                options = { ...options, ...lgSettings };
-                var plugins = {
-                    plugins: [
-                        lgVideo,
-                        lgShare,
-                        lgHash,
-                        lgFullscreen,
-                        lgThumbnail
-                    ],
-                };
-
-
-                options = { ...options, ...plugins };
-
-                lightGallery(element, options);
+                // Settings and slides come only from the JSON PHP printed in
+                // <template class="eae-lightbox-data">, and lightGallery runs in dynamic mode,
+                // so it never reads slide data or settings from page attributes.
+                const lightboxTemplate = element.querySelector(':scope > template.eae-lightbox-data');
+                let lightboxData = null;
+                if (lightboxTemplate) {
+                    try {
+                        lightboxData = JSON.parse(lightboxTemplate.content.textContent);
+                    } catch (e) {
+                        lightboxData = null;
+                    }
+                }
+                if (lightboxData && Array.isArray(lightboxData.items) && lightboxData.items.length) {
+                    const lgSettings = (lightboxData.settings && 'object' === typeof lightboxData.settings) ? lightboxData.settings : {};
+                    const options = {
+                        ...lgSettings,
+                        dynamic: true,
+                        dynamicEl: lightboxData.items,
+                        plugins: [
+                            lgVideo,
+                            lgShare,
+                            lgHash,
+                            lgFullscreen,
+                            lgThumbnail
+                        ],
+                    };
+                    const gallery = lightGallery(element, options);
+                    // Delegated, so carousel loop copies of a slide open it too.
+                    element.addEventListener('click', function(e){
+                        const item = e.target.closest('.eae-vg-element');
+                        if (!item || !element.contains(item)) {
+                            return;
+                        }
+                        const index = parseInt(item.getAttribute('data-lg-index'), 10);
+                        if (Number.isInteger(index) && index >= 0 && index < lightboxData.items.length) {
+                            gallery.openGallery(index);
+                        }
+                    });
+                }
             }
 
 
@@ -4590,7 +4574,7 @@ class SwiperBase{
                 const wid = $scope.data('id');
                 const outer_wrapper = $scope.find('.eae-swiper-outer-wrapper');
                 const swiper_settings = outer_wrapper.data('swiper-settings');
-                new _base__WEBPACK_IMPORTED_MODULE_0__/* .SwiperBase */ .Y(swiper_settings, wid);
+                new _base__WEBPACK_IMPORTED_MODULE_0__/* .SwiperBase */ .YR(swiper_settings, wid);
             }
         }
 
@@ -4709,35 +4693,7 @@ class SwiperBase{
         const wrapper = element.querySelectorAll('.eae-vg-element');    
         wrapper.forEach(function(element , index){
             element.addEventListener('click', function(e){
-                element.classList.remove('eae-vg-image-overlay');
-                let video_type = element.getAttribute('data-video-url');
-                let video_t = element.getAttribute('data-video-type');
-                if(video_t != 'hosted'){
-                    let url = element.getAttribute('data-video-url');
-                    element.innerHTML = '';
-                    var iframe = document.createElement('iframe');
-                    iframe.classList.add('eae-vg-video-iframe');
-                    iframe.setAttribute('src', url);
-                    iframe.setAttribute('frameborder', '0');
-                    iframe.setAttribute('allowfullscreen', '1');
-                    iframe.setAttribute('allow', 'accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture');
-                    element.append(iframe);
-                }else{
-                    if(element.querySelector('.eae-hosted-video') == null){
-                       let videoHtml = element.getAttribute('data-hosted-html');
-                        element.innerHTML = '';
-                        let hostedVideoHtml = JSON.parse(videoHtml);
-                        element.innerHTML += hostedVideoHtml;
-                        let hostedVideo = element.querySelector('video');
-                        hostedVideo.setAttribute('autoplay', 'autoplay');
-                        if(element.hasAttribute('data-video-downaload')){
-                            hostedVideo.setAttribute('controlslist', 'nodownload');
-                        }
-                        if(element.hasAttribute('data-controls')){
-                            hostedVideo.setAttribute('controls', '');
-                        }   
-                    }    
-                }
+                (0,_base__WEBPACK_IMPORTED_MODULE_0__/* .eaePlayVideoTemplate */ .f3)(element);
             });
         });
     }
@@ -4803,7 +4759,7 @@ class SwiperBase{
                     if(wrapper.classList.contains('eae-wp-slider')){
                         const outer_wrapper = scope.find('.eae-swiper-outer-wrapper');
                         const swiper_settings = outer_wrapper.data('swiper-settings');
-                        new _base__WEBPACK_IMPORTED_MODULE_0__/* .SwiperBase */ .Y(swiper_settings, eid, scope);
+                        new _base__WEBPACK_IMPORTED_MODULE_0__/* .SwiperBase */ .YR(swiper_settings, eid, scope);
                     }  
                     
                     window.addEventListener("resize", function(){
@@ -4902,7 +4858,7 @@ class SwiperBase{
                     if(wrapper.classList.contains('eae-wp-slider')){
                         const outer_wrapper = scope.find('.eae-swiper-outer-wrapper');
                         const swiper_settings = outer_wrapper.data('swiper-settings');
-                        new _base__WEBPACK_IMPORTED_MODULE_0__/* .SwiperBase */ .Y(swiper_settings, eid, scope);
+                        new _base__WEBPACK_IMPORTED_MODULE_0__/* .SwiperBase */ .YR(swiper_settings, eid, scope);
                     }  
 
                     let buyNowBtn = wrapper.querySelectorAll('.eae-wp-buy-now');
@@ -4997,7 +4953,7 @@ class SwiperBase{
                         const swiper_settings = outer_wrapper.data('swiper-settings');
                         
                         if(swiper_settings) {
-                            new _base__WEBPACK_IMPORTED_MODULE_0__/* .SwiperBase */ .Y(swiper_settings, eid, scope);
+                            new _base__WEBPACK_IMPORTED_MODULE_0__/* .SwiperBase */ .YR(swiper_settings, eid, scope);
                         }
                     }
                     // Video playback
@@ -5268,7 +5224,10 @@ class SwiperBase{
                     element.addEventListener('click', function(e) {
                         e.preventDefault();
 
-                        const embedUrl = element.dataset.embedUrl;
+                        const embedUrl = that.getEmbedUrl(element.closest('.eae-youtube-item'));
+                        if (!embedUrl) {
+                            return;
+                        }
 
                         if(settings.eae_youtube_layout !== 'playlist'){
                             if (settings.eae_youtube_playback_mode === 'inline') {
@@ -5296,25 +5255,51 @@ class SwiperBase{
                     }
                 }
             },
+            // Build the embed URL from the item's YouTube video ID with a fixed youtube.com host
+            // (like Elementor's Video widget), never from a URL in a page attribute.
+            getEmbedUrl: function getEmbedUrl(item) {
+                const id = item ? item.getAttribute('data-video-id') : '';
+                if (!id || !/^[A-Za-z0-9_-]{6,20}$/.test(id)) {
+                    return '';
+                }
+                return 'https://www.youtube.com/embed/' + id + '?autoplay=1&rel=0';
+            },
             runLightbox: function runLightbox() {
 				const { wrapper, scope } = this.getDefaultElements();
                 let container = scope.find('.eae-youtube-lightbox');
 				if (!container.hasClass('lightbox')) return;
 
-				var options = {
-					selector: '.eae-youtube-item'
-				};
-
-                const raw = container.attr('data-lg-settings') || '{}';
+                // Settings and slides come only from the JSON PHP printed in <template> elements
+                // (eae-lightbox-settings in the widget, eae-lightbox-item in each item), and
+                // lightGallery runs in dynamic mode, so it never reads data from page attributes.
+                const settingsTemplate = wrapper.querySelector(':scope > template.eae-lightbox-settings');
+                if (!settingsTemplate) return;
                 let lgSettings = {};
-                
-                try { 
-                    lgSettings = JSON.parse(raw); 
-                } catch(e) { 
-                    lgSettings = {}; 
+                try {
+                    lgSettings = JSON.parse(settingsTemplate.content.textContent);
+                } catch(e) {
+                    return;
                 }
+                if (!lgSettings || 'object' !== typeof lgSettings) return;
 
-                options = { ...options, ...lgSettings };
+                const items = [];
+                const indexById = Object.create(null);
+                wrapper.querySelectorAll('.eae-youtube-item').forEach(function(item) {
+                    if (item.classList.contains('swiper-slide-duplicate')) return;
+                    const itemTemplate = item.querySelector(':scope > template.eae-lightbox-item');
+                    const id = item.getAttribute('data-video-id');
+                    if (!itemTemplate || !id || id in indexById) return;
+                    try {
+                        const slide = JSON.parse(itemTemplate.content.textContent);
+                        if (slide && 'object' === typeof slide) {
+                            indexById[id] = items.length;
+                            items.push(slide);
+                        }
+                    } catch(e) {}
+                });
+                if (!items.length) return;
+
+                var options = { ...lgSettings, dynamic: true, dynamicEl: items };
 
                 const pluginList = [
                     typeof lgVideo!=='undefined' ? lgVideo : null,
@@ -5326,8 +5311,24 @@ class SwiperBase{
                     typeof lgThumbnail!=='undefined' ? lgThumbnail : null].filter(Boolean);
 
                 options = { ...options, plugins: pluginList };
-                if (typeof lightGallery === 'function') {
-                    lightGallery(wrapper, options);
+                if (typeof lightGallery !== 'function') return;
+
+                // Re-run after AJAX load more / pagination: replace the previous gallery.
+                if (wrapper.eaeLightbox && wrapper.eaeLightbox.gallery) {
+                    wrapper.eaeLightbox.gallery.destroy();
+                }
+                wrapper.eaeLightbox = { gallery: lightGallery(wrapper, options), indexById: indexById };
+
+                if (!wrapper.eaeLightboxBound) {
+                    wrapper.eaeLightboxBound = true;
+                    wrapper.addEventListener('click', function(e) {
+                        const item = e.target.closest('.eae-youtube-item');
+                        if (!item || !wrapper.contains(item) || !wrapper.eaeLightbox) return;
+                        const index = wrapper.eaeLightbox.indexById[item.getAttribute('data-video-id')];
+                        if (undefined === index) return;
+                        e.preventDefault();
+                        wrapper.eaeLightbox.gallery.openGallery(index);
+                    });
                 }
 			},
             playInPlayer: function playInPlayer(wrapper, embedUrl) {

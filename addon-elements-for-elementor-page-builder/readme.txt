@@ -1,10 +1,10 @@
 === Addon Elements for Elementor (formerly Elementor Addon Elements) ===
 Contributors: wpvibes, hardiksharma, webtechpooja, priyanshii5
 Tags: elementor, addons, elements, elementor addon, elementor widget, page-builder, WordPress page builder, elementor extensions, elementor page builder
-Requires at least: 5.0
+Requires at least: 6.8
 Requires PHP: 7.4
-Tested up to: 7.1.4
-Stable tag: 1.15.2
+Tested up to: 7.2
+Stable tag: 1.15.3
 License: GPLv2 or later
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -134,6 +134,9 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 9. Addon Elements for Elementor Widgets Panel
 
 == Changelog ==
+
+= 1.15.3 =
+* Fix: Security issue fixed.
 
 = 1.15.2 =
 * Fix: Security issue fixed.

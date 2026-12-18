@@ -184,12 +184,16 @@ class Post_Helper {
 
 	public function get_queried_posts( $settings, $page = 1 ) {
 
+		// Only query post types offered by the Source control; saved settings can be tampered with.
+		$source = isset( $settings['source'] ) && is_string( $settings['source'] ) ? $settings['source'] : '';
+		if ( ! array_key_exists( $source, $this->get_post_types() ) ) {
+			return false;
+		}
+
 		$query_vars = [];
 
-		// Only the public post types offered in the Source control; anything else falls back to posts.
-		$source = isset( $settings['source'] ) && is_string( $settings['source'] ) && array_key_exists( $settings['source'], $this->get_post_types() ) ? $settings['source'] : 'post';
-
-		$query_vars['post_type'] = $source;
+		$query_vars['post_type']   = $source;
+		$query_vars['post_status'] = 'publish';
 		$query_vars['orderby']   = $settings['order_by'];
 		$query_vars['order']     = $settings['order'];
 

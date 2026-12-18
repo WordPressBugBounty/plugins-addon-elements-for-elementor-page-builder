@@ -151,12 +151,14 @@ class Helper {
 	 * @return [type]
 	 */
 	public function eae_get_post_settings( $settings ) {
-		// Only public post types (as offered in the control); a forged type such as
-		// shop_coupon would list private records, so it falls back to posts.
-		$post_types = $this->eae_get_post_types();
-		$post_type  = isset( $settings['post_type'] ) && is_string( $settings['post_type'] ) && isset( $post_types[ $settings['post_type'] ] ) ? $settings['post_type'] : 'post';
+		// Only query post types offered by the Post Type control; saved settings can be tampered with.
+		$post_type = isset( $settings['post_type'] ) && is_string( $settings['post_type'] ) ? $settings['post_type'] : '';
+		if ( ! array_key_exists( $post_type, $this->eae_get_post_types() ) ) {
+			return false;
+		}
 
-		$post_args['post_type'] = $post_type;
+		$post_args['post_type']   = $post_type;
+		$post_args['post_status'] = 'publish';
 
 		if ( $post_type === 'post' ) {
 			$post_args['category'] = $settings['category'];
@@ -196,7 +198,8 @@ class Helper {
 			$the_excerpt .= '...';  // Don't put a space before
 		endif;
 
-		return $the_excerpt;
+		// Plain text only, and no shortcode syntax (strip_shortcodes() turns [[tag]] into a live [tag]).
+		return self::eae_encode_shortcode_brackets( esc_html( $the_excerpt ) );
 	}
 
 	public function eae_get_thumbnail_sizes() {
@@ -1937,6 +1940,24 @@ class Helper {
 		}
 
 		return $content;
+	}
+
+	/**
+	 * Encode [ and ] so text from other users' posts (titles, excerpts) can't run
+	 * as a shortcode when WordPress runs do_shortcode over the page content.
+	 * Browsers show &#091; and &#093; as [ and ], so the visible text doesn't change.
+	 *
+	 * Uses the zero-padded form on purpose: do_shortcode() turns &#91; / &#93; back
+	 * into [ ] (unescape_invalid_shortcodes()), which happens when Elementor Element
+	 * Caching renders the widget inside its [elementor-element] shortcode.
+	 * Core's own do_shortcodes_in_html_tags() uses &#091; / &#093; the same way.
+	 *
+	 * @param string $text Text that is already escaped for its HTML context.
+	 *
+	 * @return string
+	 */
+	public static function eae_encode_shortcode_brackets( $text ) {
+		return str_replace( [ '[', ']' ], [ '&#091;', '&#093;' ], (string) $text );
 	}
 
 	public static function validate_html_tag( $tag, $allowed_tags = [], $fallback = 'div' ) {
